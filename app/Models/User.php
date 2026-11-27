@@ -180,6 +180,7 @@ class User extends Authenticatable
             'razorpay_key_id' => $settings->razorpay_key_id ?: config('services.razorpay.key_id', ''),
             'latest_version_name' => $settings->app_version_name ?: '1.3.2',
             'latest_version_code' => (int) ($settings->app_version_code ?: 6),
+            'release_notes' => $settings->app_release_notes ?: 'Latest performance and Fused GPS stability improvements.',
             'download_url' => url('/download-app'),
         ];
     }
