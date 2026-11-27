@@ -178,6 +178,9 @@ class User extends Authenticatable
             'days_remaining' => $daysRemaining,
             'hours_remaining' => $hoursRemaining,
             'razorpay_key_id' => $settings->razorpay_key_id ?: config('services.razorpay.key_id', ''),
+            'latest_version_name' => $settings->app_version_name ?: '1.3.2',
+            'latest_version_code' => (int) ($settings->app_version_code ?: 6),
+            'download_url' => url('/download-app'),
         ];
     }
 }

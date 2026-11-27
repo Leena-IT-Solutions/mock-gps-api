@@ -3,6 +3,12 @@
     $monthlyPrice = number_format((float) $settings->monthly_price, 0);
     $trialDays = (int) $settings->trial_days;
     $subDays = (int) $settings->subscription_days;
+    $appVersionName = $settings->app_version_name ?: '1.3.2';
+    $appVersionCode = (int) ($settings->app_version_code ?: 6);
+    $appReleaseNotes = $settings->app_release_notes ?: 'Added 2Hz Google Play FusedLocationProvider support for WhatsApp Live Location & Google Maps, 1-Tap Wireless ADB Auto-Setup, and 3-Day Free Trial + ₹99/mo Razorpay instant activation.';
+    $apkFilePath = public_path('downloads/LITS-Mock-GPS-Pro.apk');
+    $apkSizeMb = file_exists($apkFilePath) ? round(filesize($apkFilePath) / 1048576, 2) : 7.1;
+    $apkUpdatedDate = file_exists($apkFilePath) ? date('d M Y', filemtime($apkFilePath)) : now()->format('d M Y');
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
@@ -88,12 +94,19 @@
 
             <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
                 <a href="#simulator" class="hover:text-sky-400 transition-colors">Live Simulator</a>
+                <a href="#download-app" class="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors">Download &amp; Update APK</a>
                 <a href="#features" class="hover:text-sky-400 transition-colors">Engine Features</a>
                 <a href="#pricing" class="hover:text-sky-400 transition-colors">Pricing</a>
                 <a href="#faq" class="hover:text-sky-400 transition-colors">FAQ</a>
             </nav>
 
-            <div class="flex items-center gap-2.5 sm:gap-3">
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <a href="{{ route('app.download') }}" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 transition-all" title="Download or Update Android APK v{{ $appVersionName }}">
+                    <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    <span>APK v{{ $appVersionName }}</span>
+                </a>
                 @auth
                     @if(strtolower(auth()->user()->role ?: 'user') === 'admin')
                         <a href="{{ url('/dashboard') }}" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 shadow-lg shadow-sky-500/25 transition-all">
@@ -104,14 +117,9 @@
                         </a>
                     @endif
                 @else
-                    <a href="{{ route('login') }}" class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800/80 border border-slate-800 transition-colors">
+                    <a href="{{ route('login') }}" class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800/80 border border-slate-800 transition-colors">
                         Admin Login
                     </a>
-                    @if (Route::has('register'))
-                        <a href="{{ route('register') }}" class="inline-flex items-center gap-1.5 px-3.5 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-950 bg-gradient-to-r from-emerald-400 to-sky-400 hover:from-emerald-300 hover:to-sky-300 shadow-lg shadow-emerald-500/20 transition-all">
-                            <span>Start {{ $trialDays }}-Day Free Trial</span>
-                        </a>
-                    @endif
                 @endauth
             </div>
         </div>
@@ -233,26 +241,20 @@
                         </div>
                     </div>
 
-                    <!-- Primary CTAs -->
+                    <!-- Primary CTAs: Download App & Update Existing App -->
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
-                        @auth
-                            <a href="{{ url('/dashboard') }}" class="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl text-sm sm:text-base font-extrabold text-slate-950 bg-gradient-to-r from-emerald-400 via-sky-400 to-indigo-400 hover:brightness-110 shadow-xl shadow-sky-500/20 transition-all">
-                                <span>Go to Control Dashboard</span>
-                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                                </svg>
-                            </a>
-                        @else
-                            <a href="{{ route('register') }}" class="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl text-sm sm:text-base font-extrabold text-slate-950 bg-gradient-to-r from-emerald-400 via-sky-400 to-indigo-400 hover:brightness-110 shadow-xl shadow-sky-500/20 transition-all">
-                                <span>Start {{ $trialDays }}-Day Free Trial</span>
-                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                                </svg>
-                            </a>
-                            <a href="#pricing" class="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl text-sm sm:text-base font-bold text-slate-200 bg-slate-900/90 hover:bg-slate-800 border border-slate-800 transition-colors">
-                                <span>₹{{ $monthlyPrice }}/mo All-Access Plan</span>
-                            </a>
-                        @endauth
+                        <a href="{{ route('app.download') }}" class="inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl text-sm sm:text-base font-extrabold text-slate-950 bg-gradient-to-r from-emerald-400 via-sky-400 to-indigo-400 hover:brightness-110 shadow-xl shadow-sky-500/20 transition-all">
+                            <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                            </svg>
+                            <span>Download Android App (v{{ $appVersionName }})</span>
+                        </a>
+                        <a href="#download-app" class="inline-flex items-center justify-center gap-2 px-5 py-4 rounded-2xl text-sm sm:text-base font-bold text-sky-300 bg-slate-900/90 hover:bg-slate-800 border border-sky-500/30 transition-colors">
+                            <svg class="w-5 h-5 shrink-0 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                            </svg>
+                            <span>Update Existing App</span>
+                        </a>
                     </div>
 
                     <!-- Trust Metrics Bar -->
@@ -399,6 +401,131 @@
                                 <span class="text-[11px] font-mono-code text-sky-400">appops setallow MOCK ✓</span>
                             </div>
                         </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ANDROID APP DOWNLOAD & IN-PLACE UPDATE HUB SECTION -->
+        <section id="download-app" class="py-14 sm:py-20 border-t border-slate-800/80 bg-gradient-to-b from-slate-900/60 to-slate-950"
+                 x-data="{
+                    installedVer: '1.3.0',
+                    latestVer: '{{ $appVersionName }}',
+                    get needsUpdate() {
+                        return this.installedVer.trim() !== '' && this.installedVer.trim() !== this.latestVer;
+                    }
+                 }">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-6 sm:p-10 shadow-2xl">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+
+                        <!-- Left: New Install & Release Notes -->
+                        <div class="lg:col-span-7 space-y-5">
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold uppercase tracking-wider">
+                                    Official Android APK
+                                </span>
+                                <span class="px-3 py-1 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-300 text-xs font-mono-code font-bold">
+                                    Version {{ $appVersionName }} (Build {{ $appVersionCode }})
+                                </span>
+                                <span class="text-xs text-slate-400">
+                                    • {{ $apkSizeMb }} MB • Updated {{ $apkUpdatedDate }}
+                                </span>
+                            </div>
+
+                            <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+                                Download or Update LITS Mock GPS Pro
+                            </h2>
+
+                            <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+                                Install the official Android app for fresh devices, or install the latest update right over your existing app <strong class="text-white">without losing your saved routes, bound device ID, or active subscription</strong>.
+                            </p>
+
+                            <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800/90 space-y-2">
+                                <div class="text-xs font-bold uppercase tracking-wider text-sky-400">
+                                    ✨ What's New in v{{ $appVersionName }}
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                    {{ $appReleaseNotes }}
+                                </p>
+                            </div>
+
+                            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">
+                                <a href="{{ route('app.download') }}"
+                                   class="inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl text-sm sm:text-base font-extrabold text-slate-950 bg-gradient-to-r from-emerald-400 to-sky-400 hover:brightness-110 shadow-xl shadow-emerald-500/20 transition-all">
+                                    <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                                    </svg>
+                                    <span>Download Fresh APK (v{{ $appVersionName }})</span>
+                                </a>
+
+                                <a href="{{ route('app.download') }}"
+                                   class="inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl text-sm sm:text-base font-bold text-white bg-indigo-600 hover:bg-indigo-500 shadow-lg shadow-indigo-600/25 transition-all">
+                                    <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                                    </svg>
+                                    <span>Update to v{{ $appVersionName }} ({{ $apkSizeMb }} MB)</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Right: Interactive Version Update Checker Card -->
+                        <div class="lg:col-span-5">
+                            <div class="p-6 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-4 shadow-xl">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Interactive Update Checker</span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold"
+                                          :class="needsUpdate ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'"
+                                          x-text="needsUpdate ? 'Update Available' : 'Up to Date'"></span>
+                                </div>
+
+                                <div>
+                                    <label for="installed-version-select" class="block text-xs font-semibold text-slate-300 mb-1.5">
+                                        Select your currently installed app version:
+                                    </label>
+                                    <select id="installed-version-select"
+                                            x-model="installedVer"
+                                            class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm font-mono-code text-white focus:border-sky-400 focus:outline-none">
+                                        <option value="1.0.0">v1.0.0 (Initial Build)</option>
+                                        <option value="1.2.0">v1.2.0 (Route Engine Build)</option>
+                                        <option value="1.3.0">v1.3.0 (Wireless ADB Build)</option>
+                                        <option value="1.3.1">v1.3.1 (Subscription Build)</option>
+                                        <option value="{{ $appVersionName }}">v{{ $appVersionName }} (Latest Release)</option>
+                                    </select>
+                                </div>
+
+                                <div class="p-3.5 rounded-xl border text-xs leading-relaxed"
+                                     :class="needsUpdate ? 'bg-amber-500/10 border-amber-500/30 text-amber-200' : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'">
+                                    <template x-if="needsUpdate">
+                                        <div>
+                                            <strong class="font-bold block text-amber-300 mb-0.5">⚡ Newer Version v{{ $appVersionName }} Available!</strong>
+                                            Tap the Update button below and open the downloaded APK on your phone. Android will select <strong>"Update"</strong> automatically and keep all your data intact.
+                                        </div>
+                                    </template>
+                                    <template x-if="!needsUpdate">
+                                        <div>
+                                            <strong class="font-bold block text-emerald-300 mb-0.5">✅ You are on the latest v{{ $appVersionName }} release!</strong>
+                                            Need to reinstall or install on another phone? You can still download the APK anytime below.
+                                        </div>
+                                    </template>
+                                </div>
+
+                                <a href="{{ route('app.download') }}"
+                                   class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all"
+                                   :class="needsUpdate ? 'bg-gradient-to-r from-amber-400 to-sky-400 text-slate-950 shadow-lg shadow-amber-500/20' : 'bg-slate-800 hover:bg-slate-700 text-white border border-slate-700'">
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                                    </svg>
+                                    <span x-text="needsUpdate ? 'Download & Install v{{ $appVersionName }} Update Now' : 'Re-Download APK v{{ $appVersionName }}'"></span>
+                                </a>
+
+                                <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+                                    <span>Android 8.0+ (API 26–35)</span>
+                                    <span>No Root Required</span>
+                                </div>
+                            </div>
+                        </div>
+
                     </div>
                 </div>
             </div>

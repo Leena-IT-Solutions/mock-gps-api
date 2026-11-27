@@ -22,7 +22,7 @@
         @endif
 
         <div class="rounded-3xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 p-6 sm:p-8 shadow-sm max-w-3xl">
-            <form method="POST" action="{{ route('subscription.settings.update') }}" class="space-y-6">
+            <form method="POST" action="{{ route('subscription.settings.update') }}" enctype="multipart/form-data" class="space-y-6">
                 @csrf
 
                 <div>
@@ -66,8 +66,46 @@
                     </div>
                 </div>
 
+                <div class="pt-4 border-t border-gray-200 dark:border-gray-800">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                        <div>
+                            <h3 class="text-base font-bold text-gray-900 dark:text-white">📱 Android App APK Download & Update Release</h3>
+                            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                Manage the latest Android APK version available for download and update on the Welcome Page.
+                            </p>
+                        </div>
+                        @if(file_exists(public_path('downloads/LITS-Mock-GPS-Pro.apk')))
+                            <a href="{{ route('app.download') }}" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 px-3 py-1.5 text-xs font-bold text-emerald-400 hover:bg-emerald-500/25 transition">
+                                <span>⬇ Download Current APK ({{ round(filesize(public_path('downloads/LITS-Mock-GPS-Pro.apk')) / 1048576, 2) }} MB)</span>
+                            </a>
+                        @endif
+                    </div>
+
+                    <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <x-input-label for="app_version_name" :value="__('Latest App Version Name (e.g. 1.3.2)')" />
+                            <x-text-input id="app_version_name" name="app_version_name" type="text" class="mt-1 block w-full font-mono" :value="old('app_version_name', $settings->app_version_name ?: '1.3.2')" required />
+                        </div>
+
+                        <div>
+                            <x-input-label for="app_version_code" :value="__('Version Build Code (Integer, e.g. 6)')" />
+                            <x-text-input id="app_version_code" name="app_version_code" type="number" class="mt-1 block w-full font-mono" :value="old('app_version_code', $settings->app_version_code ?: 6)" required />
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <x-input-label for="app_release_notes" :value="__('What\'s New / Update Release Notes')" />
+                        <textarea id="app_release_notes" name="app_release_notes" rows="3" class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600 shadow-sm text-sm">{{ old('app_release_notes', $settings->app_release_notes) }}</textarea>
+                    </div>
+
+                    <div class="mt-4">
+                        <x-input-label for="apk_file" :value="__('Upload New APK File (Optional — replaces LITS-Mock-GPS-Pro.apk)')" />
+                        <input id="apk_file" name="apk_file" type="file" accept=".apk,application/vnd.android.package-archive" class="mt-1 block w-full text-xs text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer" />
+                    </div>
+                </div>
+
                 <div class="flex items-center gap-4 pt-2">
-                    <x-primary-button>{{ __('Save Subscription & Razorpay Settings') }}</x-primary-button>
+                    <x-primary-button>{{ __('Save Settings & Publish Release') }}</x-primary-button>
                 </div>
             </form>
         </div>

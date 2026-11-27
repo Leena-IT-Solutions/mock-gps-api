@@ -10,6 +10,26 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome');
 
+// Public Android APK Download & Update Route
+Route::get('/download-app', function () {
+    $settings = AppSetting::current();
+    $version = $settings->app_version_name ?: '1.3.2';
+    $apkPath = public_path('downloads/LITS-Mock-GPS-Pro.apk');
+
+    if (! file_exists($apkPath)) {
+        abort(404, 'APK file is currently being prepared. Please try again shortly.');
+    }
+
+    return response()->download(
+        $apkPath,
+        "LITS-Mock-GPS-Pro-v{$version}.apk",
+        [
+            'Content-Type' => 'application/vnd.android.package-archive',
+            'Cache-Control' => 'no-cache, no-store, must-revalidate',
+        ]
+    );
+})->name('app.download');
+
 Route::middleware(['auth', 'admin'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
     Route::view('subscribers', 'subscribers')->name('subscribers');
@@ -71,7 +91,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
         return back()->with('status', "Updated {$user->name}'s role to " . strtoupper($newRole) . '.');
     })->name('subscribers.toggle-role');
 
-    // Update Subscription & Razorpay Settings
+    // Update Subscription, Razorpay & App APK Release Settings
     Route::post('/subscription-settings', function (Request $request) {
         $validated = $request->validate([
             'plan_name' => ['required', 'string', 'max:255'],
@@ -80,12 +100,25 @@ Route::middleware(['auth', 'admin'])->group(function () {
             'subscription_days' => ['required', 'integer', 'min:1', 'max:3650'],
             'razorpay_key_id' => ['nullable', 'string', 'max:255'],
             'razorpay_key_secret' => ['nullable', 'string', 'max:255'],
+            'app_version_name' => ['required', 'string', 'max:50'],
+            'app_version_code' => ['required', 'integer', 'min:1'],
+            'app_release_notes' => ['nullable', 'string', 'max:2000'],
+            'apk_file' => ['nullable', 'file', 'max:102400'], // up to 100 MB
         ]);
 
+        if ($request->hasFile('apk_file')) {
+            $dir = public_path('downloads');
+            if (! is_dir($dir)) {
+                mkdir($dir, 0755, true);
+            }
+            $request->file('apk_file')->move($dir, 'LITS-Mock-GPS-Pro.apk');
+        }
+
+        unset($validated['apk_file']);
         $settings = AppSetting::current();
         $settings->update($validated);
 
-        return back()->with('status', 'Subscription & Razorpay settings saved successfully!');
+        return back()->with('status', 'Subscription, Razorpay & Android APK release settings saved successfully!');
     })->name('subscription.settings.update');
 
     // Git Self-Updater Routes
