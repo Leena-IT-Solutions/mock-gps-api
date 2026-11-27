@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\AppSetting;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -13,6 +14,8 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
+        AppSetting::current();
+
         User::updateOrCreate(
             ['email' => 'sandeep198558@gmail.com'],
             [
@@ -20,6 +23,10 @@ class UserSeeder extends Seeder
                 'mobile' => '9664588677',
                 'password' => Hash::make('password'),
                 'email_verified_at' => now(),
+                'role' => 'admin',
+                'subscription_status' => 'active',
+                'trial_ends_at' => now()->addDays(3),
+                'subscription_ends_at' => now()->addDays(365),
             ]
         );
 
@@ -30,8 +37,11 @@ class UserSeeder extends Seeder
                 'mobile' => '9769409405',
                 'password' => Hash::make('password'),
                 'email_verified_at' => now(),
+                'role' => 'admin',
+                'subscription_status' => 'active',
+                'trial_ends_at' => now()->addDays(3),
+                'subscription_ends_at' => now()->addDays(365),
             ]
         );
     }
 }
-

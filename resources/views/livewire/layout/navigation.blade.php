@@ -78,7 +78,7 @@ new class extends Component
                 </div>
                 <div>
                     <span class="block text-base font-bold tracking-tight text-gray-900 dark:text-white">{{ config('app.name', 'MocLocation') }}</span>
-                    <span class="block text-[11px] font-medium text-gray-500 dark:text-gray-400">Web Services & API</span>
+                    <span class="block text-[11px] font-medium text-gray-500 dark:text-gray-400">Subscription & API Panel</span>
                 </div>
             </a>
 
@@ -93,7 +93,7 @@ new class extends Component
         <!-- Primary Navigation Links -->
         <nav class="flex-1 space-y-1.5 overflow-y-auto px-3 py-5">
             <div class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
-                Navigation
+                Overview & Control
             </div>
 
             <a href="{{ route('dashboard') }}" wire:navigate
@@ -102,6 +102,56 @@ new class extends Component
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
                 </svg>
                 <span>{{ __('Dashboard') }}</span>
+            </a>
+
+            <a href="{{ route('subscribers') }}" wire:navigate
+               class="group flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all {{ request()->routeIs('subscribers') ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25' : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800/70' }}">
+                <div class="flex items-center gap-3">
+                    <svg class="h-5 w-5 shrink-0 {{ request()->routeIs('subscribers') ? 'text-white' : 'text-gray-400 group-hover:text-indigo-500 dark:text-gray-400' }}" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+                    </svg>
+                    <span>{{ __('Subscribers & Devices') }}</span>
+                </div>
+                <span class="rounded-lg px-2 py-0.5 text-[11px] font-bold {{ request()->routeIs('subscribers') ? 'bg-white/20 text-white' : 'bg-indigo-500/10 text-indigo-400' }}">
+                    {{ \App\Models\User::count() }}
+                </span>
+            </a>
+
+            <a href="{{ route('payments') }}" wire:navigate
+               class="group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all {{ request()->routeIs('payments') ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25' : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800/70' }}">
+                <svg class="h-5 w-5 shrink-0 {{ request()->routeIs('payments') ? 'text-white' : 'text-gray-400 group-hover:text-indigo-500 dark:text-gray-400' }}" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
+                </svg>
+                <span>{{ __('Payments & Trials') }}</span>
+            </a>
+
+            <a href="{{ route('mock.logs') }}" wire:navigate
+               class="group flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all {{ request()->routeIs('mock.logs') ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25' : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800/70' }}">
+                <div class="flex items-center gap-3">
+                    <svg class="h-5 w-5 shrink-0 {{ request()->routeIs('mock.logs') ? 'text-white' : 'text-gray-400 group-hover:text-indigo-500 dark:text-gray-400' }}" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                    </svg>
+                    <span>{{ __('Live Mock Logs') }}</span>
+                </div>
+                @php $liveCount = \App\Models\User::where('is_mocking', true)->count(); @endphp
+                @if($liveCount > 0)
+                    <span class="rounded-lg bg-emerald-500/20 text-emerald-400 px-2 py-0.5 text-[11px] font-bold">
+                        {{ $liveCount }} LIVE
+                    </span>
+                @endif
+            </a>
+
+            <div class="pt-4 px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                Configuration
+            </div>
+
+            <a href="{{ route('subscription.settings') }}" wire:navigate
+               class="group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all {{ request()->routeIs('subscription.settings') ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25' : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800/70' }}">
+                <svg class="h-5 w-5 shrink-0 {{ request()->routeIs('subscription.settings') ? 'text-white' : 'text-gray-400 group-hover:text-indigo-500 dark:text-gray-400' }}" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
+                </svg>
+                <span>{{ __('Plan & Razorpay') }}</span>
             </a>
 
             <a href="{{ route('profile') }}" wire:navigate

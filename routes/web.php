@@ -1,5 +1,9 @@
 <?php
 
+use App\Models\AppSetting;
+use App\Models\Subscription;
+use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Route;
@@ -10,11 +14,92 @@ Route::view('dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
+Route::view('subscribers', 'subscribers')
+    ->middleware(['auth'])
+    ->name('subscribers');
+
+Route::view('payments', 'payments')
+    ->middleware(['auth'])
+    ->name('payments');
+
+Route::view('mock-logs', 'mock-logs')
+    ->middleware(['auth'])
+    ->name('mock.logs');
+
+Route::view('subscription-settings', 'subscription-settings')
+    ->middleware(['auth'])
+    ->name('subscription.settings');
+
 Route::view('profile', 'profile')
     ->middleware(['auth'])
     ->name('profile');
 
 Route::middleware(['auth'])->group(function () {
+    // Admin Actions on Subscribers
+    Route::post('/subscribers/{user}/extend', function (User $user) {
+        $settings = AppSetting::current();
+        $days = max(1, (int) $settings->subscription_days);
+        $base = ($user->subscription_ends_at && $user->subscription_ends_at->isFuture())
+            ? $user->subscription_ends_at
+            : now();
+        $newEnd = $base->copy()->addDays($days);
+
+        $user->update([
+            'subscription_status' => 'active',
+            'subscription_ends_at' => $newEnd,
+        ]);
+
+        Subscription::create([
+            'user_id' => $user->id,
+            'plan_name' => $settings->plan_name . ' (Admin Extended)',
+            'type' => 'admin_extension',
+            'amount' => $settings->monthly_price,
+            'currency' => $settings->currency,
+            'status' => 'paid',
+            'starts_at' => now(),
+            'expires_at' => $newEnd,
+        ]);
+
+        return back()->with('status', "Extended {$user->name}'s subscription by {$days} days (until " . $newEnd->format('d M Y') . ').');
+    })->name('subscribers.extend');
+
+    Route::post('/subscribers/{user}/expire', function (User $user) {
+        $user->update([
+            'subscription_status' => 'expired',
+            'subscription_ends_at' => now()->subMinute(),
+            'is_mocking' => false,
+        ]);
+
+        return back()->with('status', "Marked {$user->name}'s subscription as expired.");
+    })->name('subscribers.expire');
+
+    Route::post('/subscribers/{user}/reset-device', function (User $user) {
+        $user->update([
+            'device_id' => null,
+            'device_model' => null,
+        ]);
+
+        return back()->with('status', "Reset bound device for {$user->name}. They can now log in on a new phone.");
+    })->name('subscribers.reset-device');
+
+    // Update Subscription & Razorpay Settings
+    Route::post('/subscription-settings', function (Request $request) {
+        $validated = $request->validate([
+            'plan_name' => ['required', 'string', 'max:255'],
+            'monthly_price' => ['required', 'numeric', 'min:1'],
+            'trial_days' => ['required', 'integer', 'min:0', 'max:365'],
+            'subscription_days' => ['required', 'integer', 'min:1', 'max:3650'],
+            'razorpay_key_id' => ['nullable', 'string', 'max:255'],
+            'razorpay_key_secret' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $settings = AppSetting::current();
+        $settings->update($validated);
+
+        return back()->with('status', 'Subscription & Razorpay settings saved successfully!');
+    })->name('subscription.settings.update');
+
+    // Git Self-Updater Routes
     Route::get('/git-info', function () {
         $basePath = base_path();
 
