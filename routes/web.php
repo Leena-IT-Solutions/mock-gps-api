@@ -103,10 +103,10 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/git-info', function () {
         $basePath = base_path();
 
-        $branch = trim(Process::path($basePath)->run('git rev-parse --abbrev-ref HEAD')->output()) ?: 'N/A';
-        $commit = trim(Process::path($basePath)->run('git log -1 --format="%h - %s (%cr)"')->output()) ?: 'N/A';
-        $remote = trim(Process::path($basePath)->run('git config --get remote.origin.url')->output()) ?: 'No remote configured';
-        $status = trim(Process::path($basePath)->run('git status -s')->output());
+        $branch = trim(Process::path($basePath)->run('git -c safe.directory=* rev-parse --abbrev-ref HEAD')->output()) ?: 'N/A';
+        $commit = trim(Process::path($basePath)->run('git -c safe.directory=* log -1 --format="%h - %s (%cr)"')->output()) ?: 'N/A';
+        $remote = trim(Process::path($basePath)->run('git -c safe.directory=* config --get remote.origin.url')->output()) ?: 'No remote configured';
+        $status = trim(Process::path($basePath)->run('git -c safe.directory=* status -s')->output());
 
         return response()->json([
             'status' => true,
@@ -126,8 +126,9 @@ Route::middleware(['auth'])->group(function () {
         $basePath = base_path();
         $logs = [];
 
-        $logs[] = '$ git pull origin ' . (trim(Process::path($basePath)->run('git rev-parse --abbrev-ref HEAD')->output()) ?: 'main');
-        $pull = Process::path($basePath)->run('git pull 2>&1');
+        $branch = trim(Process::path($basePath)->run('git -c safe.directory=* rev-parse --abbrev-ref HEAD')->output()) ?: 'main';
+        $logs[] = '$ git pull origin ' . $branch;
+        $pull = Process::path($basePath)->run("git -c safe.directory=* pull origin {$branch} 2>&1");
         $logs[] = trim($pull->output()) ?: 'Already up to date.';
 
         $logs[] = "\n$ php artisan migrate --force";
