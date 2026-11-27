@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\AppSetting;
-use App\Models\Subscription;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -31,15 +30,7 @@ class AuthController extends Controller
 
         $settings = AppSetting::current();
         $trialDays = max(1, (int) $settings->trial_days);
-
-        // If this device_id already used a free trial on another account, prevent infinite trial abuse
-        $deviceAlreadyUsedTrial = false;
-        if (! empty($validated['device_id'])) {
-            $deviceAlreadyUsedTrial = User::where('device_id', $validated['device_id'])->exists();
-        }
-
-        $trialEndsAt = $deviceAlreadyUsedTrial ? now()->subMinute() : now()->addDays($trialDays);
-        $subStatus = $deviceAlreadyUsedTrial ? 'expired' : 'trial';
+        $trialEndsAt = now()->addDays($trialDays);
 
         $user = User::create([
             'name' => $validated['name'],
@@ -48,7 +39,7 @@ class AuthController extends Controller
             'password' => Hash::make($validated['password']),
             'email_verified_at' => now(),
             'role' => 'user',
-            'subscription_status' => $subStatus,
+            'subscription_status' => 'trial',
             'trial_ends_at' => $trialEndsAt,
             'subscription_ends_at' => $trialEndsAt,
             'device_id' => $validated['device_id'] ?? null,
@@ -58,26 +49,11 @@ class AuthController extends Controller
             'last_seen_at' => now(),
         ]);
 
-        if (! $deviceAlreadyUsedTrial) {
-            Subscription::create([
-                'user_id' => $user->id,
-                'plan_name' => "{$trialDays}-Day Free Trial",
-                'type' => 'trial',
-                'amount' => 0.00,
-                'currency' => $settings->currency,
-                'status' => 'paid',
-                'starts_at' => now(),
-                'expires_at' => $trialEndsAt,
-            ]);
-        }
-
         $token = $user->createToken($validated['device_model'] ?? 'android-app')->plainTextToken;
 
         return response()->json([
             'status' => true,
-            'message' => $deviceAlreadyUsedTrial
-                ? 'Account created! Free trial was already used on this device. Please subscribe for ₹' . (int) $settings->monthly_price . '/month.'
-                : "Welcome! Your {$trialDays}-Day Free Trial is now active.",
+            'message' => "Welcome! Your {$trialDays}-Day Free Trial is now active.",
             'token' => $token,
             'user' => $user,
             'subscription' => $user->subscriptionSummary(),
@@ -113,6 +89,8 @@ class AuthController extends Controller
                 'login' => [__('Invalid email/mobile or password.')],
             ]);
         }
+
+        $user->ensureTrialInitialized();
 
         // Device lock check (if user is not admin and already bound to a different device_id)
         $incomingDeviceId = $request->input('device_id');

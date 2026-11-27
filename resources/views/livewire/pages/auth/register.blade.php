@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\AppSetting;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
@@ -17,7 +18,7 @@ new #[Layout('layouts.guest')] class extends Component
     public string $password_confirmation = '';
 
     /**
-     * Handle an incoming registration request.
+     * Handle an incoming registration request and start the 3-Day Free Trial.
      */
     public function register(): void
     {
@@ -28,9 +29,23 @@ new #[Layout('layouts.guest')] class extends Component
             'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        $validated['password'] = Hash::make($validated['password']);
+        $settings = AppSetting::current();
+        $trialDays = max(1, (int) $settings->trial_days);
+        $trialEndsAt = now()->addDays($trialDays);
 
-        event(new Registered($user = User::create($validated)));
+        $user = User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'mobile' => $validated['mobile'],
+            'password' => Hash::make($validated['password']),
+            'email_verified_at' => now(),
+            'role' => 'user',
+            'subscription_status' => 'trial',
+            'trial_ends_at' => $trialEndsAt,
+            'subscription_ends_at' => $trialEndsAt,
+        ]);
+
+        event(new Registered($user));
 
         Auth::login($user);
 

@@ -39,6 +39,41 @@ class User extends Authenticatable
         'remember_token',
     ];
 
+    protected static function booted(): void
+    {
+        static::creating(function (User $user) {
+            $settings = AppSetting::current();
+            $trialDays = max(1, (int) $settings->trial_days);
+
+            if (empty($user->subscription_status)) {
+                $user->subscription_status = 'trial';
+            }
+            if (empty($user->trial_ends_at)) {
+                $user->trial_ends_at = now()->addDays($trialDays);
+            }
+            if (empty($user->subscription_ends_at)) {
+                $user->subscription_ends_at = $user->trial_ends_at;
+            }
+        });
+
+        static::created(function (User $user) {
+            if ($user->subscription_status === 'trial' && ! $user->subscriptions()->exists()) {
+                $settings = AppSetting::current();
+                $trialDays = max(1, (int) $settings->trial_days);
+                Subscription::create([
+                    'user_id' => $user->id,
+                    'plan_name' => "{$trialDays}-Day Free Trial",
+                    'type' => 'trial',
+                    'amount' => 0.00,
+                    'currency' => $settings->currency ?: 'INR',
+                    'status' => 'paid',
+                    'starts_at' => now(),
+                    'expires_at' => $user->subscription_ends_at ?? now()->addDays($trialDays),
+                ]);
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [
@@ -63,8 +98,42 @@ class User extends Authenticatable
         return $this->hasMany(MockLog::class);
     }
 
+    /**
+     * Auto-heal any user registered without a trial record so their 3-Day Free Trial starts properly.
+     */
+    public function ensureTrialInitialized(): void
+    {
+        if ($this->subscription_ends_at === null || ($this->created_at && $this->trial_ends_at && $this->trial_ends_at->lte($this->created_at) && ! $this->subscriptions()->exists())) {
+            $settings = AppSetting::current();
+            $trialDays = max(1, (int) $settings->trial_days);
+            $baseTime = $this->created_at ?? now();
+            $trialEnd = $baseTime->copy()->addDays($trialDays);
+
+            $this->forceFill([
+                'subscription_status' => 'trial',
+                'trial_ends_at' => $trialEnd,
+                'subscription_ends_at' => $trialEnd,
+            ])->saveQuietly();
+
+            if (! $this->subscriptions()->exists()) {
+                Subscription::create([
+                    'user_id' => $this->id,
+                    'plan_name' => "{$trialDays}-Day Free Trial",
+                    'type' => 'trial',
+                    'amount' => 0.00,
+                    'currency' => $settings->currency ?: 'INR',
+                    'status' => 'paid',
+                    'starts_at' => $baseTime,
+                    'expires_at' => $trialEnd,
+                ]);
+            }
+        }
+    }
+
     public function hasActiveSubscription(): bool
     {
+        $this->ensureTrialInitialized();
+
         if (! $this->subscription_ends_at) {
             return false;
         }
@@ -74,6 +143,8 @@ class User extends Authenticatable
 
     public function effectiveStatus(): string
     {
+        $this->ensureTrialInitialized();
+
         if (! $this->hasActiveSubscription()) {
             return 'expired';
         }
@@ -83,6 +154,8 @@ class User extends Authenticatable
 
     public function subscriptionSummary(): array
     {
+        $this->ensureTrialInitialized();
+
         $settings = AppSetting::current();
         $isActive = $this->hasActiveSubscription();
         $status = $this->effectiveStatus();
