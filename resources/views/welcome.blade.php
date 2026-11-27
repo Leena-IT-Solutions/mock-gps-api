@@ -1,145 +1,776 @@
+@php
+    $settings = \App\Models\AppSetting::current();
+    $monthlyPrice = number_format((float) $settings->monthly_price, 0);
+    $trialDays = (int) $settings->trial_days;
+    $subDays = (int) $settings->subscription_days;
+@endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ config('app.name', 'LITS Mock GPS Pro') }} — 24/7 Background GPS Mocking & Route Simulator</title>
+    <meta name="description" content="100% Ad-Free 24/7 Android GPS Mocking Engine with Google Play Fused Location Provider support for WhatsApp, Maps, Route Driving Simulation, and 44 World Cities Auto-Jump.">
 
-        <title>Laravel</title>
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800|jetbrains-mono:400,500,600&display=swap" rel="stylesheet" />
 
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,600&display=swap" rel="stylesheet" />
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-        <!-- Styles -->
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    </head>
-    <body class="antialiased font-sans">
-        <div class="bg-gray-50 text-black/50 dark:bg-black dark:text-white/50">
-            <img id="background" class="absolute -left-20 top-0 max-w-[877px]" src="https://laravel.com/assets/img/welcome/background.svg" />
-            <div class="relative min-h-screen flex flex-col items-center justify-center selection:bg-[#FF2D20] selection:text-white">
-                <div class="relative w-full max-w-2xl px-6 lg:max-w-7xl">
-                    <header class="grid grid-cols-2 items-center gap-2 py-10 lg:grid-cols-3">
-                        <div class="flex lg:justify-center lg:col-start-2">
-                            <svg class="h-12 w-auto text-white lg:h-16 lg:text-[#FF2D20]" viewBox="0 0 62 65" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M61.8548 14.6253C61.8778 14.7102 61.8895 14.7978 61.8897 14.8858V28.5615C61.8898 28.737 61.8434 28.9095 61.7554 29.0614C61.6675 29.2132 61.5409 29.3392 61.3887 29.4265L49.9104 36.0351V49.1337C49.9104 49.4902 49.7209 49.8192 49.4118 49.9987L25.4519 63.7916C25.3971 63.8227 25.3372 63.8427 25.2774 63.8639C25.255 63.8714 25.2338 63.8851 25.2101 63.8913C25.0426 63.9354 24.8666 63.9354 24.6991 63.8913C24.6716 63.8838 24.6467 63.8689 24.6205 63.8589C24.5657 63.8389 24.5084 63.8215 24.456 63.7916L0.501061 49.9987C0.348882 49.9113 0.222437 49.7853 0.134469 49.6334C0.0465019 49.4816 0.000120578 49.3092 0 49.1337L0 8.10652C0 8.01678 0.0124642 7.92953 0.0348998 7.84477C0.0423783 7.8161 0.0598282 7.78993 0.0697995 7.76126C0.0884958 7.70891 0.105946 7.65531 0.133367 7.6067C0.152063 7.5743 0.179485 7.54812 0.20192 7.51821C0.230588 7.47832 0.256763 7.43719 0.290416 7.40229C0.319084 7.37362 0.356476 7.35243 0.388883 7.32751C0.425029 7.29759 0.457436 7.26518 0.498568 7.2415L12.4779 0.345059C12.6296 0.257786 12.8015 0.211853 12.9765 0.211853C13.1515 0.211853 13.3234 0.257786 13.475 0.345059L25.4531 7.2415H25.4556C25.4955 7.26643 25.5292 7.29759 25.5653 7.32626C25.5977 7.35119 25.6339 7.37362 25.6625 7.40104C25.6974 7.43719 25.7224 7.47832 25.7523 7.51821C25.7735 7.54812 25.8021 7.5743 25.8196 7.6067C25.8483 7.65656 25.8645 7.70891 25.8844 7.76126C25.8944 7.78993 25.9118 7.8161 25.9193 7.84602C25.9423 7.93096 25.954 8.01853 25.9542 8.10652V33.7317L35.9355 27.9844V14.8846C35.9355 14.7973 35.948 14.7088 35.9704 14.6253C35.9792 14.5954 35.9954 14.5692 36.0053 14.5405C36.0253 14.4882 36.0427 14.4346 36.0702 14.386C36.0888 14.3536 36.1163 14.3274 36.1375 14.2975C36.1674 14.2576 36.1923 14.2165 36.2272 14.1816C36.2559 14.1529 36.292 14.1317 36.3244 14.1068C36.3618 14.0769 36.3942 14.0445 36.4341 14.0208L48.4147 7.12434C48.5663 7.03694 48.7383 6.99094 48.9133 6.99094C49.0883 6.99094 49.2602 7.03694 49.4118 7.12434L61.3899 14.0208C61.4323 14.0457 61.4647 14.0769 61.5021 14.1055C61.5333 14.1305 61.5694 14.1529 61.5981 14.1803C61.633 14.2165 61.6579 14.2576 61.6878 14.2975C61.7103 14.3274 61.7377 14.3536 61.7551 14.386C61.7838 14.4346 61.8 14.4882 61.8199 14.5405C61.8312 14.5692 61.8474 14.5954 61.8548 14.6253ZM59.893 27.9844V16.6121L55.7013 19.0252L49.9104 22.3593V33.7317L59.8942 27.9844H59.893ZM47.9149 48.5566V37.1768L42.2187 40.4299L25.953 49.7133V61.2003L47.9149 48.5566ZM1.99677 9.83281V48.5566L23.9562 61.199V49.7145L12.4841 43.2219L12.4804 43.2194L12.4754 43.2169C12.4368 43.1945 12.4044 43.1621 12.3682 43.1347C12.3371 43.1097 12.3009 43.0898 12.2735 43.0624L12.271 43.0586C12.2386 43.0275 12.2162 42.9888 12.1887 42.9539C12.1638 42.9203 12.1339 42.8916 12.114 42.8567L12.1127 42.853C12.0903 42.8156 12.0766 42.7707 12.0604 42.7283C12.0442 42.6909 12.023 42.656 12.013 42.6161C12.0005 42.5688 11.998 42.5177 11.9931 42.4691C11.9881 42.4317 11.9781 42.3943 11.9781 42.3569V15.5801L6.18848 12.2446L1.99677 9.83281ZM12.9777 2.36177L2.99764 8.10652L12.9752 13.8513L22.9541 8.10527L12.9752 2.36177H12.9777ZM18.1678 38.2138L23.9574 34.8809V9.83281L19.7657 12.2459L13.9749 15.5801V40.6281L18.1678 38.2138ZM48.9133 9.14105L38.9344 14.8858L48.9133 20.6305L58.8909 14.8846L48.9133 9.14105ZM47.9149 22.3593L42.124 19.0252L37.9323 16.6121V27.9844L43.7219 31.3174L47.9149 33.7317V22.3593ZM24.9533 47.987L39.59 39.631L46.9065 35.4555L36.9352 29.7145L25.4544 36.3242L14.9907 42.3482L24.9533 47.987Z" fill="currentColor"/></svg>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Accessible Tab Underline (WCAG 1.4.1 shape indicator via pseudo-element border) */
+        [role="tab"] {
+            position: relative;
+        }
+        [role="tab"][aria-selected="true"]::after {
+            content: "";
+            position: absolute;
+            inset: auto 0.75rem 0;
+            border-block-end: 3px solid #38bdf8;
+            border-radius: 9999px;
+        }
+        /* Respect prefers-reduced-motion */
+        @media (prefers-reduced-motion: no-preference) {
+            .pulse-ring {
+                animation: radarPulse 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+            }
+            .float-slow {
+                animation: floatSlow 5s ease-in-out infinite;
+            }
+        }
+        @keyframes radarPulse {
+            0% { transform: scale(0.85); opacity: 0.85; }
+            70% { transform: scale(2.35); opacity: 0; }
+            100% { transform: scale(2.35); opacity: 0; }
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        details[name="faq"] summary::-webkit-details-marker {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 antialiased selection:bg-sky-500 selection:text-white overflow-x-hidden">
+
+    <!-- Ambient Background Glow -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10" aria-hidden="true">
+        <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[450px] bg-gradient-to-tr from-sky-500/20 via-indigo-500/15 to-emerald-500/15 blur-3xl rounded-full"></div>
+        <div class="absolute top-[45%] -left-40 w-[500px] h-[500px] bg-sky-600/10 blur-3xl rounded-full"></div>
+        <div class="absolute bottom-10 -right-40 w-[500px] h-[500px] bg-indigo-600/10 blur-3xl rounded-full"></div>
+    </div>
+
+    <!-- Top Sticky Navigation Header -->
+    <header class="sticky top-0 z-50 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+            <a href="{{ url('/') }}" class="flex items-center gap-3 group focus:outline-none">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-sky-400 via-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/25 group-hover:scale-105 transition-transform">
+                    <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-base sm:text-lg tracking-tight text-white">LITS Mock GPS</span>
+                        <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">PRO</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 hidden sm:block">24/7 Fused Location &amp; Route Engine</p>
+                </div>
+            </a>
+
+            <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+                <a href="#simulator" class="hover:text-sky-400 transition-colors">Live Simulator</a>
+                <a href="#features" class="hover:text-sky-400 transition-colors">Engine Features</a>
+                <a href="#pricing" class="hover:text-sky-400 transition-colors">Pricing</a>
+                <a href="#faq" class="hover:text-sky-400 transition-colors">FAQ</a>
+            </nav>
+
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                @auth
+                    <a href="{{ url('/dashboard') }}" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 shadow-lg shadow-sky-500/25 transition-all">
+                        <span>Open Dashboard</span>
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        </svg>
+                    </a>
+                @else
+                    <a href="{{ route('login') }}" class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800/80 border border-slate-800 transition-colors">
+                        Sign In
+                    </a>
+                    @if (Route::has('register'))
+                        <a href="{{ route('register') }}" class="inline-flex items-center gap-1.5 px-3.5 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-950 bg-gradient-to-r from-emerald-400 to-sky-400 hover:from-emerald-300 hover:to-sky-300 shadow-lg shadow-emerald-500/20 transition-all">
+                            <span>Start {{ $trialDays }}-Day Free Trial</span>
+                        </a>
+                    @endif
+                @endauth
+            </div>
+        </div>
+    </header>
+
+    <main id="simulator">
+        <!-- HERO + INTERACTIVE LIVE GPS SIMULATOR -->
+        <section class="relative pt-8 pb-16 sm:py-16 lg:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+                 x-data="gpsSimulator()"
+                 x-init="initSimulator()">
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+
+                <!-- Left Column: Copy, Value Proposition & Interactive Controls -->
+                <div class="lg:col-span-6 space-y-6">
+                    <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-slate-900/90 border border-slate-800 text-xs font-semibold text-sky-300 shadow-sm">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true"></span>
+                        <span>Works with WhatsApp Live Location, Google Maps &amp; All Apps</span>
+                    </div>
+
+                    <h1 class="text-3xl sm:text-5xl lg:text-[52px] font-extrabold tracking-tight text-white leading-[1.12]">
+                        Precision Android GPS Mocking.
+                        <span class="block mt-1 bg-gradient-to-r from-sky-400 via-emerald-300 to-indigo-400 bg-clip-text text-transparent">
+                            Zero Ads. 24/7 Reliable.
+                        </span>
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl">
+                        Inject hardware-grade coordinates at <strong class="text-white font-semibold">2 Hz (every 500ms)</strong> across Android <code class="px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 text-xs font-mono-code">GPS</code>, <code class="px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 text-xs font-mono-code">NETWORK</code>, and Google Play <code class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 text-xs font-mono-code">FusedLocationProvider</code> simultaneously.
+                    </p>
+
+                    <!-- Quick Interactive Preset Pill Switcher -->
+                    <div class="p-4 sm:p-5 rounded-2xl bg-slate-900/80 border border-slate-800/90 space-y-3.5 shadow-xl">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Try Live Interactive Preview</span>
+                            <span class="text-[11px] font-mono-code text-emerald-400 flex items-center gap-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                                2.0 Hz Fused Stream Active
+                            </span>
                         </div>
-                        @if (Route::has('login'))
-                            <livewire:welcome.navigation />
-                        @endif
-                    </header>
 
-                    <main class="mt-6">
-                        <div class="grid gap-6 lg:grid-cols-2 lg:gap-8">
-                            <a
-                                href="https://laravel.com/docs"
-                                id="docs-card"
-                                class="flex flex-col items-start gap-6 overflow-hidden rounded-lg bg-white p-6 shadow-[0px_14px_34px_0px_rgba(0,0,0,0.08)] ring-1 ring-white/[0.05] transition duration-300 hover:text-black/70 hover:ring-black/20 focus:outline-none focus-visible:ring-[#FF2D20] md:row-span-3 lg:p-10 lg:pb-10 dark:bg-zinc-900 dark:ring-zinc-800 dark:hover:text-white/70 dark:hover:ring-zinc-700 dark:focus-visible:ring-[#FF2D20]"
-                            >
-                                <div id="screenshot-container" class="relative flex w-full flex-1 items-stretch">
-                                    <img
-                                        src="https://laravel.com/assets/img/welcome/docs-light.svg"
-                                        alt="Laravel documentation screenshot"
-                                        class="aspect-video h-full w-full flex-1 rounded-[10px] object-top object-cover drop-shadow-[0px_4px_34px_rgba(0,0,0,0.06)] dark:hidden"
-                                        onerror="
-                                            document.getElementById('screenshot-container').classList.add('!hidden');
-                                            document.getElementById('docs-card').classList.add('!row-span-1');
-                                            document.getElementById('docs-card-content').classList.add('!flex-row');
-                                            document.getElementById('background').classList.add('!hidden');
-                                        "
-                                    />
-                                    <img
-                                        src="https://laravel.com/assets/img/welcome/docs-dark.svg"
-                                        alt="Laravel documentation screenshot"
-                                        class="hidden aspect-video h-full w-full flex-1 rounded-[10px] object-top object-cover drop-shadow-[0px_4px_34px_rgba(0,0,0,0.25)] dark:block"
-                                    />
-                                    <div
-                                        class="absolute -bottom-16 -left-16 h-40 w-[calc(100%+8rem)] bg-gradient-to-b from-transparent via-white to-white dark:via-zinc-900 dark:to-zinc-900"
-                                    ></div>
-                                </div>
+                        <!-- Accessible Tablist for the 3 GPS Modes -->
+                        <div role="tablist" aria-label="GPS Mocking Modes" class="grid grid-cols-3 gap-2">
+                            <button type="button"
+                                    role="tab"
+                                    id="tab-fixed"
+                                    :aria-selected="mode === 'fixed' ? 'true' : 'false'"
+                                    @click="switchMode('fixed')"
+                                    class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition-colors flex flex-col sm:flex-row items-center justify-center gap-1.5"
+                                    :class="mode === 'fixed' ? 'bg-sky-500/15 border-sky-500/50 text-white' : 'bg-slate-950/70 border-slate-800 text-slate-400 hover:text-slate-200'">
+                                <span aria-hidden="true">📍</span>
+                                <span>Fixed Pin</span>
+                            </button>
 
-                                <div class="relative flex items-center gap-6 lg:items-end">
-                                    <div id="docs-card-content" class="flex items-start gap-6 lg:flex-col">
-                                        <div class="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#FF2D20]/10 sm:size-16">
-                                            <svg class="size-5 sm:size-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><path fill="#FF2D20" d="M23 4a1 1 0 0 0-1.447-.894L12.224 7.77a.5.5 0 0 1-.448 0L2.447 3.106A1 1 0 0 0 1 4v13.382a1.99 1.99 0 0 0 1.105 1.79l9.448 4.728c.14.065.293.1.447.1.154-.005.306-.04.447-.105l9.453-4.724a1.99 1.99 0 0 0 1.1-1.789V4ZM3 6.023a.25.25 0 0 1 .362-.223l7.5 3.75a.251.251 0 0 1 .138.223v11.2a.25.25 0 0 1-.362.224l-7.5-3.75a.25.25 0 0 1-.138-.22V6.023Zm18 11.2a.25.25 0 0 1-.138.224l-7.5 3.75a.249.249 0 0 1-.329-.099.249.249 0 0 1-.033-.12V9.772a.251.251 0 0 1 .138-.224l7.5-3.75a.25.25 0 0 1 .362.224v11.2Z"/><path fill="#FF2D20" d="m3.55 1.893 8 4.048a1.008 1.008 0 0 0 .9 0l8-4.048a1 1 0 0 0-.9-1.785l-7.322 3.706a.506.506 0 0 1-.452 0L4.454.108a1 1 0 0 0-.9 1.785H3.55Z"/></svg>
-                                        </div>
+                            <button type="button"
+                                    role="tab"
+                                    id="tab-route"
+                                    :aria-selected="mode === 'route' ? 'true' : 'false'"
+                                    @click="switchMode('route')"
+                                    class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition-colors flex flex-col sm:flex-row items-center justify-center gap-1.5"
+                                    :class="mode === 'route' ? 'bg-sky-500/15 border-sky-500/50 text-white' : 'bg-slate-950/70 border-slate-800 text-slate-400 hover:text-slate-200'">
+                                <span aria-hidden="true">🚗</span>
+                                <span>Route Drive</span>
+                            </button>
 
-                                        <div class="pt-3 sm:pt-5 lg:pt-0">
-                                            <h2 class="text-xl font-semibold text-black dark:text-white">Documentation</h2>
+                            <button type="button"
+                                    role="tab"
+                                    id="tab-random"
+                                    :aria-selected="mode === 'random' ? 'true' : 'false'"
+                                    @click="switchMode('random')"
+                                    class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition-colors flex flex-col sm:flex-row items-center justify-center gap-1.5"
+                                    :class="mode === 'random' ? 'bg-sky-500/15 border-sky-500/50 text-white' : 'bg-slate-950/70 border-slate-800 text-slate-400 hover:text-slate-200'">
+                                <span aria-hidden="true">🌍</span>
+                                <span>44 Cities</span>
+                            </button>
+                        </div>
 
-                                            <p class="mt-4 text-sm/relaxed">
-                                                Laravel has wonderful documentation covering every aspect of the framework. Whether you are a newcomer or have prior experience with Laravel, we recommend reading our documentation from beginning to end.
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <svg class="size-6 shrink-0 stroke-[#FF2D20]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12h15m0 0l-6.75-6.75M19.5 12l-6.75 6.75"/></svg>
-                                </div>
-                            </a>
-
-                            <a
-                                href="https://laracasts.com"
-                                class="flex items-start gap-4 rounded-lg bg-white p-6 shadow-[0px_14px_34px_0px_rgba(0,0,0,0.08)] ring-1 ring-white/[0.05] transition duration-300 hover:text-black/70 hover:ring-black/20 focus:outline-none focus-visible:ring-[#FF2D20] lg:pb-10 dark:bg-zinc-900 dark:ring-zinc-800 dark:hover:text-white/70 dark:hover:ring-zinc-700 dark:focus-visible:ring-[#FF2D20]"
-                            >
-                                <div class="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#FF2D20]/10 sm:size-16">
-                                    <svg class="size-5 sm:size-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><g fill="#FF2D20"><path d="M24 8.25a.5.5 0 0 0-.5-.5H.5a.5.5 0 0 0-.5.5v12a2.5 2.5 0 0 0 2.5 2.5h19a2.5 2.5 0 0 0 2.5-2.5v-12Zm-7.765 5.868a1.221 1.221 0 0 1 0 2.264l-6.626 2.776A1.153 1.153 0 0 1 8 18.123v-5.746a1.151 1.151 0 0 1 1.609-1.035l6.626 2.776ZM19.564 1.677a.25.25 0 0 0-.177-.427H15.6a.106.106 0 0 0-.072.03l-4.54 4.543a.25.25 0 0 0 .177.427h3.783c.027 0 .054-.01.073-.03l4.543-4.543ZM22.071 1.318a.047.047 0 0 0-.045.013l-4.492 4.492a.249.249 0 0 0 .038.385.25.25 0 0 0 .14.042h5.784a.5.5 0 0 0 .5-.5v-2a2.5 2.5 0 0 0-1.925-2.432ZM13.014 1.677a.25.25 0 0 0-.178-.427H9.101a.106.106 0 0 0-.073.03l-4.54 4.543a.25.25 0 0 0 .177.427H8.4a.106.106 0 0 0 .073-.03l4.54-4.543ZM6.513 1.677a.25.25 0 0 0-.177-.427H2.5A2.5 2.5 0 0 0 0 3.75v2a.5.5 0 0 0 .5.5h1.4a.106.106 0 0 0 .073-.03l4.54-4.543Z"/></g></svg>
-                                </div>
-
-                                <div class="pt-3 sm:pt-5">
-                                    <h2 class="text-xl font-semibold text-black dark:text-white">Laracasts</h2>
-
-                                    <p class="mt-4 text-sm/relaxed">
-                                        Laracasts offers thousands of video tutorials on Laravel, PHP, and JavaScript development. Check them out, see for yourself, and massively level up your development skills in the process.
-                                    </p>
-                                </div>
-
-                                <svg class="size-6 shrink-0 self-center stroke-[#FF2D20]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12h15m0 0l-6.75-6.75M19.5 12l-6.75 6.75"/></svg>
-                            </a>
-
-                            <a
-                                href="https://laravel-news.com"
-                                class="flex items-start gap-4 rounded-lg bg-white p-6 shadow-[0px_14px_34px_0px_rgba(0,0,0,0.08)] ring-1 ring-white/[0.05] transition duration-300 hover:text-black/70 hover:ring-black/20 focus:outline-none focus-visible:ring-[#FF2D20] lg:pb-10 dark:bg-zinc-900 dark:ring-zinc-800 dark:hover:text-white/70 dark:hover:ring-zinc-700 dark:focus-visible:ring-[#FF2D20]"
-                            >
-                                <div class="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#FF2D20]/10 sm:size-16">
-                                    <svg class="size-5 sm:size-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><g fill="#FF2D20"><path d="M8.75 4.5H5.5c-.69 0-1.25.56-1.25 1.25v4.75c0 .69.56 1.25 1.25 1.25h3.25c.69 0 1.25-.56 1.25-1.25V5.75c0-.69-.56-1.25-1.25-1.25Z"/><path d="M24 10a3 3 0 0 0-3-3h-2V2.5a2 2 0 0 0-2-2H2a2 2 0 0 0-2 2V20a3.5 3.5 0 0 0 3.5 3.5h17A3.5 3.5 0 0 0 24 20V10ZM3.5 21.5A1.5 1.5 0 0 1 2 20V3a.5.5 0 0 1 .5-.5h14a.5.5 0 0 1 .5.5v17c0 .295.037.588.11.874a.5.5 0 0 1-.484.625L3.5 21.5ZM22 20a1.5 1.5 0 1 1-3 0V9.5a.5.5 0 0 1 .5-.5H21a1 1 0 0 1 1 1v10Z"/><path d="M12.751 6.047h2a.75.75 0 0 1 .75.75v.5a.75.75 0 0 1-.75.75h-2A.75.75 0 0 1 12 7.3v-.5a.75.75 0 0 1 .751-.753ZM12.751 10.047h2a.75.75 0 0 1 .75.75v.5a.75.75 0 0 1-.75.75h-2A.75.75 0 0 1 12 11.3v-.5a.75.75 0 0 1 .751-.753ZM4.751 14.047h10a.75.75 0 0 1 .75.75v.5a.75.75 0 0 1-.75.75h-10A.75.75 0 0 1 4 15.3v-.5a.75.75 0 0 1 .751-.753ZM4.75 18.047h7.5a.75.75 0 0 1 .75.75v.5a.75.75 0 0 1-.75.75h-7.5A.75.75 0 0 1 4 19.3v-.5a.75.75 0 0 1 .75-.753Z"/></g></svg>
-                                </div>
-
-                                <div class="pt-3 sm:pt-5">
-                                    <h2 class="text-xl font-semibold text-black dark:text-white">Laravel News</h2>
-
-                                    <p class="mt-4 text-sm/relaxed">
-                                        Laravel News is a community driven portal and newsletter aggregating all of the latest and most important news in the Laravel ecosystem, including new package releases and tutorials.
-                                    </p>
-                                </div>
-
-                                <svg class="size-6 shrink-0 self-center stroke-[#FF2D20]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12h15m0 0l-6.75-6.75M19.5 12l-6.75 6.75"/></svg>
-                            </a>
-
-                            <div class="flex items-start gap-4 rounded-lg bg-white p-6 shadow-[0px_14px_34px_0px_rgba(0,0,0,0.08)] ring-1 ring-white/[0.05] lg:pb-10 dark:bg-zinc-900 dark:ring-zinc-800">
-                                <div class="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#FF2D20]/10 sm:size-16">
-                                    <svg class="size-5 sm:size-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                        <g fill="#FF2D20">
-                                            <path
-                                                d="M16.597 12.635a.247.247 0 0 0-.08-.237 2.234 2.234 0 0 1-.769-1.68c.001-.195.03-.39.084-.578a.25.25 0 0 0-.09-.267 8.8 8.8 0 0 0-4.826-1.66.25.25 0 0 0-.268.181 2.5 2.5 0 0 1-2.4 1.824.045.045 0 0 0-.045.037 12.255 12.255 0 0 0-.093 3.86.251.251 0 0 0 .208.214c2.22.366 4.367 1.08 6.362 2.118a.252.252 0 0 0 .32-.079 10.09 10.09 0 0 0 1.597-3.733ZM13.616 17.968a.25.25 0 0 0-.063-.407A19.697 19.697 0 0 0 8.91 15.98a.25.25 0 0 0-.287.325c.151.455.334.898.548 1.328.437.827.981 1.594 1.619 2.28a.249.249 0 0 0 .32.044 29.13 29.13 0 0 0 2.506-1.99ZM6.303 14.105a.25.25 0 0 0 .265-.274 13.048 13.048 0 0 1 .205-4.045.062.062 0 0 0-.022-.07 2.5 2.5 0 0 1-.777-.982.25.25 0 0 0-.271-.149 11 11 0 0 0-5.6 2.815.255.255 0 0 0-.075.163c-.008.135-.02.27-.02.406.002.8.084 1.598.246 2.381a.25.25 0 0 0 .303.193 19.924 19.924 0 0 1 5.746-.438ZM9.228 20.914a.25.25 0 0 0 .1-.393 11.53 11.53 0 0 1-1.5-2.22 12.238 12.238 0 0 1-.91-2.465.248.248 0 0 0-.22-.187 18.876 18.876 0 0 0-5.69.33.249.249 0 0 0-.179.336c.838 2.142 2.272 4 4.132 5.353a.254.254 0 0 0 .15.048c1.41-.01 2.807-.282 4.117-.802ZM18.93 12.957l-.005-.008a.25.25 0 0 0-.268-.082 2.21 2.21 0 0 1-.41.081.25.25 0 0 0-.217.2c-.582 2.66-2.127 5.35-5.75 7.843a.248.248 0 0 0-.09.299.25.25 0 0 0 .065.091 28.703 28.703 0 0 0 2.662 2.12.246.246 0 0 0 .209.037c2.579-.701 4.85-2.242 6.456-4.378a.25.25 0 0 0 .048-.189 13.51 13.51 0 0 0-2.7-6.014ZM5.702 7.058a.254.254 0 0 0 .2-.165A2.488 2.488 0 0 1 7.98 5.245a.093.093 0 0 0 .078-.062 19.734 19.734 0 0 1 3.055-4.74.25.25 0 0 0-.21-.41 12.009 12.009 0 0 0-10.4 8.558.25.25 0 0 0 .373.281 12.912 12.912 0 0 1 4.826-1.814ZM10.773 22.052a.25.25 0 0 0-.28-.046c-.758.356-1.55.635-2.365.833a.25.25 0 0 0-.022.48c1.252.43 2.568.65 3.893.65.1 0 .2 0 .3-.008a.25.25 0 0 0 .147-.444c-.526-.424-1.1-.917-1.673-1.465ZM18.744 8.436a.249.249 0 0 0 .15.228 2.246 2.246 0 0 1 1.352 2.054c0 .337-.08.67-.23.972a.25.25 0 0 0 .042.28l.007.009a15.016 15.016 0 0 1 2.52 4.6.25.25 0 0 0 .37.132.25.25 0 0 0 .096-.114c.623-1.464.944-3.039.945-4.63a12.005 12.005 0 0 0-5.78-10.258.25.25 0 0 0-.373.274c.547 2.109.85 4.274.901 6.453ZM9.61 5.38a.25.25 0 0 0 .08.31c.34.24.616.561.8.935a.25.25 0 0 0 .3.127.631.631 0 0 1 .206-.034c2.054.078 4.036.772 5.69 1.991a.251.251 0 0 0 .267.024c.046-.024.093-.047.141-.067a.25.25 0 0 0 .151-.23A29.98 29.98 0 0 0 15.957.764a.25.25 0 0 0-.16-.164 11.924 11.924 0 0 0-2.21-.518.252.252 0 0 0-.215.076A22.456 22.456 0 0 0 9.61 5.38Z"
-                                            />
-                                        </g>
-                                    </svg>
-                                </div>
-
-                                <div class="pt-3 sm:pt-5">
-                                    <h2 class="text-xl font-semibold text-black dark:text-white">Vibrant Ecosystem</h2>
-
-                                    <p class="mt-4 text-sm/relaxed">
-                                        Laravel's robust library of first-party tools and libraries, such as <a href="https://forge.laravel.com" class="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white dark:focus-visible:ring-[#FF2D20]">Forge</a>, <a href="https://vapor.laravel.com" class="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white">Vapor</a>, <a href="https://nova.laravel.com" class="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white">Nova</a>, <a href="https://envoyer.io" class="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white">Envoyer</a>, and <a href="https://herd.laravel.com" class="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white">Herd</a> help you take your projects to the next level. Pair them with powerful open source libraries like <a href="https://laravel.com/docs/billing" class="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white">Cashier</a>, <a href="https://laravel.com/docs/dusk" class="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white">Dusk</a>, <a href="https://laravel.com/docs/broadcasting" class="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white">Echo</a>, <a href="https://laravel.com/docs/horizon" class="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white">Horizon</a>, <a href="https://laravel.com/docs/sanctum" class="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white">Sanctum</a>, <a href="https://laravel.com/docs/telescope" class="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white">Telescope</a>, and more.
-                                    </p>
+                        <!-- Mode-specific interactive sub-controls -->
+                        <div role="tabpanel" aria-labelledby="tab-fixed" x-show="mode === 'fixed'" class="pt-1">
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+                                <span>Click a hotspot or tap anywhere on the interactive map:</span>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <template x-for="(spot, idx) in fixedSpots" :key="spot.name">
+                                        <button type="button"
+                                                @click="selectFixedSpot(idx)"
+                                                class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all"
+                                                :class="fixedIndex === idx ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'"
+                                                x-text="spot.name"></button>
+                                    </template>
                                 </div>
                             </div>
                         </div>
-                    </main>
 
-                    <footer class="py-16 text-center text-sm text-black dark:text-white/70">
-                        Laravel v{{ Illuminate\Foundation\Application::VERSION }} (PHP v{{ PHP_VERSION }})
-                    </footer>
+                        <div role="tabpanel" aria-labelledby="tab-route" x-show="mode === 'route'" style="display: none;" class="pt-1">
+                            <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+                                <div class="text-slate-300">
+                                    <span class="font-semibold text-white">Mumbai Express Highway</span>
+                                    <span class="text-slate-400 ml-1" x-text="'(' + routeProgress + '% completed)'"></span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <label for="speed-slider" class="text-slate-400 font-medium">Speed:</label>
+                                    <input id="speed-slider" type="range" min="20" max="120" step="5" x-model="routeSpeed" class="w-24 accent-sky-400 cursor-pointer">
+                                    <span class="font-mono-code text-sky-300 font-bold" x-text="routeSpeed + ' km/h'"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div role="tabpanel" aria-labelledby="tab-random" x-show="mode === 'random'" style="display: none;" class="pt-1">
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                                <span class="text-slate-300">
+                                    Jumping across <strong class="text-white">44 Global Cities</strong> cleanly:
+                                </span>
+                                <button type="button"
+                                        @click="jumpNextCity()"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-indigo-200 font-bold transition-colors">
+                                    <span>⚡ Teleport Next City Now</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Primary CTAs -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
+                        @auth
+                            <a href="{{ url('/dashboard') }}" class="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl text-sm sm:text-base font-extrabold text-slate-950 bg-gradient-to-r from-emerald-400 via-sky-400 to-indigo-400 hover:brightness-110 shadow-xl shadow-sky-500/20 transition-all">
+                                <span>Go to Control Dashboard</span>
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                                </svg>
+                            </a>
+                        @else
+                            <a href="{{ route('register') }}" class="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl text-sm sm:text-base font-extrabold text-slate-950 bg-gradient-to-r from-emerald-400 via-sky-400 to-indigo-400 hover:brightness-110 shadow-xl shadow-sky-500/20 transition-all">
+                                <span>Start {{ $trialDays }}-Day Free Trial</span>
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                                </svg>
+                            </a>
+                            <a href="#pricing" class="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl text-sm sm:text-base font-bold text-slate-200 bg-slate-900/90 hover:bg-slate-800 border border-slate-800 transition-colors">
+                                <span>₹{{ $monthlyPrice }}/mo All-Access Plan</span>
+                            </a>
+                        @endauth
+                    </div>
+
+                    <!-- Trust Metrics Bar -->
+                    <dl class="grid grid-cols-3 gap-4 pt-4 border-t border-slate-800/80 text-left">
+                        <div>
+                            <dt class="text-xs text-slate-400">Fused Injection Rate</dt>
+                            <dd class="text-lg sm:text-xl font-extrabold text-white font-mono-code mt-0.5">500 ms (2 Hz)</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-400">Free Trial Included</dt>
+                            <dd class="text-lg sm:text-xl font-extrabold text-emerald-400 mt-0.5">{{ $trialDays }} Days Full Pro</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-400">Monthly Subscription</dt>
+                            <dd class="text-lg sm:text-xl font-extrabold text-sky-400 mt-0.5">₹{{ $monthlyPrice }} / {{ $subDays }}d</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <!-- Right Column: Interactive Simulated Android Device & Radar Map -->
+                <div class="lg:col-span-6">
+                    <div class="relative mx-auto max-w-lg rounded-3xl bg-slate-900/95 border border-slate-800 shadow-2xl shadow-sky-950/50 overflow-hidden">
+
+                        <!-- Device Top Status Bar -->
+                        <div class="px-5 py-3.5 bg-slate-950/90 border-b border-slate-800/90 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full" :class="isPlaying ? 'bg-emerald-400 animate-ping' : 'bg-amber-400'" aria-hidden="true"></span>
+                                <span class="text-xs font-bold tracking-wide uppercase text-emerald-400" x-text="isPlaying ? 'MOCK ENGINE: RUNNING' : 'MOCK ENGINE: PAUSED'"></span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-[11px] font-mono-code text-sky-300" x-text="activeCityLabel"></span>
+                                <!-- WCAG 2.2.2 Pause/Play Control for persistent animation -->
+                                <button type="button"
+                                        @click="togglePlay()"
+                                        class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors"
+                                        :class="isPlaying ? 'bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700' : 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'">
+                                    <span x-text="isPlaying ? 'Pause Sim' : 'Resume Sim'"></span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Interactive Map Canvas Area (Click anywhere to move pin in Fixed Mode!) -->
+                        <div class="relative h-72 sm:h-80 bg-slate-950 overflow-hidden select-none cursor-crosshair"
+                             @click="handleMapClick($event)"
+                             title="Click anywhere on the map to teleport pin">
+
+                            <!-- Decorative Stylized Dark Vector Map Grid & Roads SVG -->
+                            <svg class="w-full h-full object-cover opacity-80" viewBox="0 0 600 360" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <rect width="600" height="360" fill="#070d19"/>
+                                <!-- Lat/Lng Grid lines -->
+                                <g stroke="#1e293b" stroke-width="1" stroke-dasharray="4 4">
+                                    <line x1="0" y1="60" x2="600" y2="60"/>
+                                    <line x1="0" y1="120" x2="600" y2="120"/>
+                                    <line x1="0" y1="180" x2="600" y2="180"/>
+                                    <line x1="0" y1="240" x2="600" y2="240"/>
+                                    <line x1="0" y1="300" x2="600" y2="300"/>
+                                    <line x1="100" y1="0" x2="100" y2="360"/>
+                                    <line x1="200" y1="0" x2="200" y2="360"/>
+                                    <line x1="300" y1="0" x2="300" y2="360"/>
+                                    <line x1="400" y1="0" x2="400" y2="360"/>
+                                    <line x1="500" y1="0" x2="500" y2="360"/>
+                                </g>
+                                <!-- Water Body Contour -->
+                                <path d="M0 260 C120 240, 210 290, 340 270 C450 250, 520 310, 600 290 L600 360 L0 360 Z" fill="#0c192c"/>
+                                <!-- Background Arterial Roads -->
+                                <path d="M-20 90 Q 180 140 350 80 T 620 130" stroke="#1e293b" stroke-width="8" stroke-linecap="round"/>
+                                <path d="M80 -10 Q 220 180 280 370" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>
+                                <path d="M440 -10 Q 390 180 510 370" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
+
+                                <!-- Route Polyline (Highlighted in Route Mode) -->
+                                <path d="M 90 250 C 170 230, 220 140, 310 155 C 395 170, 440 105, 515 95"
+                                      stroke="#38bdf8"
+                                      :stroke-opacity="mode === 'route' ? '0.9' : '0.22'"
+                                      stroke-width="5"
+                                      stroke-dasharray="10 6"
+                                      stroke-linecap="round"/>
+
+                                <!-- Start & End Flag Nodes for Route Mode -->
+                                <g x-show="mode === 'route'">
+                                    <circle cx="90" cy="250" r="7" fill="#10b981" stroke="#020617" stroke-width="2"/>
+                                    <circle cx="515" cy="95" r="7" fill="#f43f5e" stroke="#020617" stroke-width="2"/>
+                                </g>
+                            </svg>
+
+                            <!-- Live Floating Mode Instruction Pill -->
+                            <div class="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
+                                <div class="px-3 py-1 rounded-full bg-slate-900/90 border border-slate-700/80 text-[11px] font-semibold text-slate-200 shadow">
+                                    <span x-show="mode === 'fixed'">💡 Tip: Click anywhere on the map to teleport pin</span>
+                                    <span x-show="mode === 'route'">🛣️ Interpolating Google Directions polyline + bearing</span>
+                                    <span x-show="mode === 'random'">🌐 Auto-jumping 44 global cities with micro-jitter</span>
+                                </div>
+                                <div class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-[11px] font-mono-code font-bold text-emerald-300">
+                                    ±<span x-text="accuracy"></span>m
+                                </div>
+                            </div>
+
+                            <!-- Animated GPS Marker Pin (Positioned dynamically via CSS percentages) -->
+                            <div class="absolute -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ease-out pointer-events-none"
+                                 :style="`left: ${markerX}%; top: ${markerY}%;`">
+                                <div class="relative flex items-center justify-center">
+                                    <div class="w-12 h-12 rounded-full bg-sky-400/30 pulse-ring absolute"></div>
+                                    <div class="w-5 h-5 rounded-full bg-sky-400 border-[3px] border-white shadow-lg shadow-sky-400/60 relative z-10"></div>
+                                </div>
+                            </div>
+
+                            <!-- Bottom Overlay inside Map: Provider Sync Badges -->
+                            <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="px-2 py-0.5 rounded bg-slate-900/90 border border-slate-700 text-[10px] font-mono-code text-emerald-300">GPS_PROVIDER ✓</span>
+                                    <span class="px-2 py-0.5 rounded bg-slate-900/90 border border-slate-700 text-[10px] font-mono-code text-emerald-300">NETWORK ✓</span>
+                                    <span class="px-2 py-0.5 rounded bg-slate-900/90 border border-sky-500/50 text-[10px] font-mono-code text-sky-300 font-bold">FUSED (GMS) ✓</span>
+                                </div>
+                                <span class="px-2 py-0.5 rounded bg-slate-900/90 border border-slate-700 text-[10px] font-mono-code text-slate-300" x-text="'Ticks: ' + tickCount"></span>
+                            </div>
+                        </div>
+
+                        <!-- Live Telemetry Readout Grid -->
+                        <div class="p-5 bg-slate-900/95 border-t border-slate-800 space-y-4">
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800/90">
+                                    <div class="text-[10px] font-semibold uppercase text-slate-400">Latitude</div>
+                                    <div class="text-xs sm:text-sm font-bold font-mono-code text-white mt-0.5" x-text="lat.toFixed(6)">19.076090</div>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800/90">
+                                    <div class="text-[10px] font-semibold uppercase text-slate-400">Longitude</div>
+                                    <div class="text-xs sm:text-sm font-bold font-mono-code text-white mt-0.5" x-text="lng.toFixed(6)">72.877426</div>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800/90">
+                                    <div class="text-[10px] font-semibold uppercase text-slate-400">Speed</div>
+                                    <div class="text-xs sm:text-sm font-bold font-mono-code text-sky-400 mt-0.5" x-text="currentSpeed + ' km/h'">0.0 km/h</div>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800/90">
+                                    <div class="text-[10px] font-semibold uppercase text-slate-400">Bearing</div>
+                                    <div class="text-xs sm:text-sm font-bold font-mono-code text-emerald-400 mt-0.5" x-text="bearing + '°'">68°</div>
+                                </div>
+                            </div>
+
+                            <!-- Simulated In-App Developer Options & ADB Auto-Set Bar -->
+                            <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold text-[11px]">DEV OPTIONS: ON</span>
+                                    <span class="text-slate-300 font-medium">Built-in Wireless ADB Auto-Setter</span>
+                                </div>
+                                <span class="text-[11px] font-mono-code text-sky-400">appops setallow MOCK ✓</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
+        </section>
+
+        <!-- CORE ENGINE FEATURES SECTION -->
+        <section id="features" class="py-16 sm:py-20 border-t border-slate-800/80 bg-slate-900/30">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+                <div class="text-center max-w-3xl mx-auto space-y-3">
+                    <span class="px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-300 text-xs font-bold uppercase tracking-wider">
+                        Engineered for Modern Android
+                    </span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+                        Why Standard Mock GPS Apps Fail — And Why LITS Works Everywhere
+                    </h2>
+                    <p class="text-sm sm:text-base text-slate-400">
+                        Most mock location apps only override the legacy <code class="text-slate-300 font-mono-code">GPS_PROVIDER</code>. LITS Mock GPS Pro synchronizes every location layer on your device.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Feature 1 -->
+                    <article class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-sky-500/40 transition-colors space-y-3">
+                        <div class="w-11 h-11 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-xl" aria-hidden="true">
+                            🛰️
+                        </div>
+                        <h3 class="text-lg font-bold text-white">WhatsApp &amp; Google Maps Ready</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            Directly injects into Google Play Services <code class="text-sky-300 font-mono-code">FusedLocationProviderClient</code> alongside Android <code class="text-sky-300 font-mono-code">GPS</code>, <code class="text-sky-300 font-mono-code">NETWORK</code>, and <code class="text-sky-300 font-mono-code">FUSED</code> providers at 2 Hz.
+                        </p>
+                    </article>
+
+                    <!-- Feature 2 -->
+                    <article class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-emerald-500/40 transition-colors space-y-3">
+                        <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-xl" aria-hidden="true">
+                            🚗
+                        </div>
+                        <h3 class="text-lg font-bold text-white">Real Road Route Simulation</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            Pick any Origin &amp; Destination to drive along real Google Directions road polylines with configurable speed (km/h), duration up to 12 hours, and realistic bearing.
+                        </p>
+                    </article>
+
+                    <!-- Feature 3 -->
+                    <article class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-indigo-500/40 transition-colors space-y-3">
+                        <div class="w-11 h-11 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-xl" aria-hidden="true">
+                            ⚡
+                        </div>
+                        <h3 class="text-lg font-bold text-white">1-Tap Wireless ADB Auto-Setup</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            Includes an embedded TLS 1.3 Wireless Debugging ADB engine that automatically grants <code class="text-indigo-300 font-mono-code">OPSTR_MOCK_LOCATION</code> without needing a PC or root.
+                        </p>
+                    </article>
+
+                    <!-- Feature 4 -->
+                    <article class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-amber-500/40 transition-colors space-y-3">
+                        <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-xl" aria-hidden="true">
+                            🌍
+                        </div>
+                        <h3 class="text-lg font-bold text-white">44 World Cities Auto-Jump</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            Automatically cycle across 44 major international hubs on your custom minute interval with organic ±2 meter micro-jitter so sensors never appear frozen.
+                        </p>
+                    </article>
+
+                    <!-- Feature 5 -->
+                    <article class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-rose-500/40 transition-colors space-y-3">
+                        <div class="w-11 h-11 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-xl" aria-hidden="true">
+                            🔋
+                        </div>
+                        <h3 class="text-lg font-bold text-white">24/7 Foreground WakeLock</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            Runs inside a persistent high-priority foreground service with CPU WakeLock and auto-boot recovery so Android never kills your active spoofing session.
+                        </p>
+                    </article>
+
+                    <!-- Feature 6 -->
+                    <article class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-sky-500/40 transition-colors space-y-3">
+                        <div class="w-11 h-11 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-xl" aria-hidden="true">
+                            🛡️
+                        </div>
+                        <h3 class="text-lg font-bold text-white">100% Ad-Free &amp; Cloud Synced</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            Zero popups, zero banner ads, and instant Razorpay HMAC-SHA256 subscription activation synced across your Android app and web dashboard.
+                        </p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRICING & 3-DAY FREE TRIAL SECTION -->
+        <section id="pricing" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl mx-auto rounded-3xl bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 border border-slate-800 p-6 sm:p-10 lg:p-12 shadow-2xl relative overflow-hidden">
+                <div class="absolute -top-24 -right-24 w-64 h-64 bg-sky-500/15 blur-3xl rounded-full pointer-events-none" aria-hidden="true"></div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-5">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">
+                            <span>🎁 Instant {{ $trialDays }}-Day Free Trial on Registration</span>
+                        </div>
+
+                        <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+                            One Simple Plan. Every Pro Feature Unlocked.
+                        </h2>
+
+                        <p class="text-sm sm:text-base text-slate-300">
+                            Register with your email and mobile number to unlock <strong class="text-white">{{ $trialDays }} days of unrestricted Pro access</strong> immediately. Continue anytime for just ₹{{ $monthlyPrice }}/{{ $subDays }} days via Razorpay.
+                        </p>
+
+                        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-200 pt-1">
+                            <li class="flex items-center gap-2.5">
+                                <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold">✓</span>
+                                <span>Fixed Pin + Organic Micro-Jitter</span>
+                            </li>
+                            <li class="flex items-center gap-2.5">
+                                <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold">✓</span>
+                                <span>Route Driving up to 12 Hours</span>
+                            </li>
+                            <li class="flex items-center gap-2.5">
+                                <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold">✓</span>
+                                <span>44 World Cities Auto-Jump</span>
+                            </li>
+                            <li class="flex items-center gap-2.5">
+                                <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold">✓</span>
+                                <span>WhatsApp &amp; Maps Fused GPS</span>
+                            </li>
+                            <li class="flex items-center gap-2.5">
+                                <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold">✓</span>
+                                <span>In-App Wireless ADB Auto-Set</span>
+                            </li>
+                            <li class="flex items-center gap-2.5">
+                                <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold">✓</span>
+                                <span>100% Ad-Free Forever</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="lg:col-span-5">
+                        <div class="p-6 sm:p-8 rounded-2xl bg-slate-950/90 border border-slate-800 text-center space-y-5 shadow-xl">
+                            <div class="text-xs font-bold uppercase tracking-wider text-sky-400">{{ $settings->plan_name ?? 'LITS Mock GPS Pro' }}</div>
+                            <div class="flex items-baseline justify-center gap-1">
+                                <span class="text-4xl sm:text-5xl font-extrabold text-white">₹{{ $monthlyPrice }}</span>
+                                <span class="text-sm text-slate-400 font-medium">/ {{ $subDays }} days</span>
+                            </div>
+                            <p class="text-xs text-emerald-400 font-semibold">
+                                Includes {{ $trialDays }}-Day Free Trial on Sign Up
+                            </p>
+
+                            @auth
+                                <a href="{{ url('/dashboard') }}" class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-extrabold text-slate-950 bg-gradient-to-r from-emerald-400 to-sky-400 hover:brightness-110 transition-all">
+                                    <span>Manage Subscription</span>
+                                </a>
+                            @else
+                                <a href="{{ route('register') }}" class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-extrabold text-slate-950 bg-gradient-to-r from-emerald-400 to-sky-400 hover:brightness-110 transition-all">
+                                    <span>Create Account &amp; Start Free Trial</span>
+                                </a>
+                                <p class="text-[11px] text-slate-400">
+                                    Already registered? <a href="{{ route('login') }}" class="text-sky-400 hover:underline font-semibold">Sign in here</a>
+                                </p>
+                            @endauth
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- EXCLUSIVE ACCORDION FAQ SECTION (Native <details name="faq">) -->
+        <section id="faq" aria-labelledby="faq-heading" class="py-16 sm:py-20 border-t border-slate-800/80 bg-slate-900/20">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+                <div class="text-center space-y-2">
+                    <h2 id="faq-heading" class="text-2xl sm:text-3xl font-extrabold text-white">Frequently Asked Questions</h2>
+                    <p class="text-sm text-slate-400">Everything you need to know about setting up and using LITS Mock GPS Pro.</p>
+                </div>
+
+                <div class="space-y-3">
+                    <details name="faq" open class="group rounded-2xl bg-slate-900/80 border border-slate-800 px-5 py-4">
+                        <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-bold text-sm sm:text-base text-white">
+                            <span>Does it work with WhatsApp Live Location and Google Maps?</span>
+                            <span class="text-sky-400 transition-transform group-open:rotate-45 text-xl leading-none" aria-hidden="true">+</span>
+                        </summary>
+                        <p class="mt-3 text-sm text-slate-300 leading-relaxed">
+                            Yes! Unlike basic spoofers that only mock the legacy GPS provider, LITS Mock GPS Pro injects coordinates into Google Play Services <code class="text-sky-300 font-mono-code">FusedLocationProviderClient</code> and Android's <code class="text-sky-300 font-mono-code">fused</code>, <code class="text-sky-300 font-mono-code">gps</code>, and <code class="text-sky-300 font-mono-code">network</code> providers every 500ms.
+                        </p>
+                    </details>
+
+                    <details name="faq" class="group rounded-2xl bg-slate-900/80 border border-slate-800 px-5 py-4">
+                        <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-bold text-sm sm:text-base text-white">
+                            <span>How does the {{ $trialDays }}-Day Free Trial work?</span>
+                            <span class="text-sky-400 transition-transform group-open:rotate-45 text-xl leading-none" aria-hidden="true">+</span>
+                        </summary>
+                        <p class="mt-3 text-sm text-slate-300 leading-relaxed">
+                            The moment you register via the Android app or this website, your account is automatically activated with a {{ $trialDays }}-day free trial. You get full access to Fixed Mode, Route Simulation, and 44 World Cities with zero upfront payment required.
+                        </p>
+                    </details>
+
+                    <details name="faq" class="group rounded-2xl bg-slate-900/80 border border-slate-800 px-5 py-4">
+                        <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-bold text-sm sm:text-base text-white">
+                            <span>Do I need Root access or a PC to set the Mock Location App?</span>
+                            <span class="text-sky-400 transition-transform group-open:rotate-45 text-xl leading-none" aria-hidden="true">+</span>
+                        </summary>
+                        <p class="mt-3 text-sm text-slate-300 leading-relaxed">
+                            No root or PC is required. You can either select LITS Mock GPS inside Android Developer Options manually or use our built-in <strong class="text-white">⚡ Auto-Set via ADB Engine</strong> directly on your phone using Android 11+ Wireless Debugging.
+                        </p>
+                    </details>
+
+                    <details name="faq" class="group rounded-2xl bg-slate-900/80 border border-slate-800 px-5 py-4">
+                        <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-bold text-sm sm:text-base text-white">
+                            <span>How fast is my subscription activated after paying ₹{{ $monthlyPrice }}?</span>
+                            <span class="text-sky-400 transition-transform group-open:rotate-45 text-xl leading-none" aria-hidden="true">+</span>
+                        </summary>
+                        <p class="mt-3 text-sm text-slate-300 leading-relaxed">
+                            Instantly! As soon as your Razorpay payment completes (UPI, Card, or NetBanking), our server verifies the cryptographic HMAC-SHA256 signature and activates your {{ $subDays }}-day Pro pass within 1 second.
+                        </p>
+                    </details>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 bg-slate-950 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+            <div class="flex items-center gap-2.5">
+                <span class="font-bold text-slate-200">{{ config('app.name', 'LITS Mock GPS Pro') }}</span>
+                <span>•</span>
+                <span>Powered by Leena IT Solutions</span>
+            </div>
+            <div class="flex items-center gap-5">
+                <a href="#simulator" class="hover:text-slate-200 transition-colors">Simulator</a>
+                <a href="#features" class="hover:text-slate-200 transition-colors">Features</a>
+                <a href="#pricing" class="hover:text-slate-200 transition-colors">Pricing</a>
+                @auth
+                    <a href="{{ url('/dashboard') }}" class="text-sky-400 font-semibold hover:underline">Dashboard</a>
+                @else
+                    <a href="{{ route('login') }}" class="text-sky-400 font-semibold hover:underline">Sign In</a>
+                @endauth
+            </div>
         </div>
-    </body>
+    </footer>
+
+    <!-- AlpineJS Interactive Simulator Logic -->
+    <script>
+        function gpsSimulator() {
+            return {
+                mode: 'fixed',
+                isPlaying: true,
+                tickCount: 1420,
+                lat: 19.076090,
+                lng: 72.877426,
+                currentSpeed: '0.0',
+                bearing: 68,
+                accuracy: '1.8',
+                markerX: 48,
+                markerY: 52,
+                activeCityLabel: 'Mumbai, IN',
+
+                fixedIndex: 0,
+                fixedSpots: [
+                    { name: 'Mumbai BKC', lat: 19.065800, lng: 72.868200, x: 46, y: 54 },
+                    { name: 'Delhi Connaught', lat: 28.631500, lng: 77.216700, x: 64, y: 36 },
+                    { name: 'Bengaluru MG Rd', lat: 12.975600, lng: 77.606600, x: 34, y: 66 },
+                ],
+
+                routeProgress: 0,
+                routeSpeed: 55,
+                routeWaypoints: [
+                    { x: 15, y: 69, lat: 19.0176, lng: 72.8562, brg: 52 },
+                    { x: 28, y: 58, lat: 19.0412, lng: 72.8654, brg: 44 },
+                    { x: 42, y: 43, lat: 19.0685, lng: 72.8771, brg: 68 },
+                    { x: 56, y: 45, lat: 19.0891, lng: 72.8895, brg: 85 },
+                    { x: 72, y: 31, lat: 19.1136, lng: 72.9052, brg: 58 },
+                    { x: 86, y: 26, lat: 19.1380, lng: 72.9210, brg: 78 },
+                ],
+
+                cityIndex: 0,
+                worldCities: [
+                    { name: 'Tokyo, JP', lat: 35.676400, lng: 139.650000, x: 78, y: 38 },
+                    { name: 'London, UK', lat: 51.507200, lng: -0.127600, x: 26, y: 34 },
+                    { name: 'New York, US', lat: 40.712800, lng: -74.006000, x: 22, y: 58 },
+                    { name: 'Dubai, AE', lat: 25.204800, lng: 55.270800, x: 54, y: 48 },
+                    { name: 'Singapore, SG', lat: 1.352100, lng: 103.819800, x: 68, y: 64 },
+                    { name: 'Sydney, AU', lat: -33.868800, lng: 151.209300, x: 82, y: 72 },
+                ],
+
+                initSimulator() {
+                    this.selectFixedSpot(0);
+                    setInterval(() => {
+                        if (!this.isPlaying) return;
+                        this.tickCount++;
+                        const jitterLat = (Math.random() - 0.5) * 0.000045;
+                        const jitterLng = (Math.random() - 0.5) * 0.000045;
+                        this.accuracy = (1.4 + Math.random() * 1.1).toFixed(1);
+
+                        if (this.mode === 'fixed') {
+                            this.lat += jitterLat;
+                            this.lng += jitterLng;
+                            this.currentSpeed = '0.0';
+                        } else if (this.mode === 'route') {
+                            this.routeProgress = (this.routeProgress + 4) % 100;
+                            const idx = Math.floor((this.routeProgress / 100) * (this.routeWaypoints.length - 1));
+                            const nextIdx = Math.min(idx + 1, this.routeWaypoints.length - 1);
+                            const frac = ((this.routeProgress / 100) * (this.routeWaypoints.length - 1)) - idx;
+                            const p1 = this.routeWaypoints[idx];
+                            const p2 = this.routeWaypoints[nextIdx];
+
+                            this.markerX = p1.x + (p2.x - p1.x) * frac;
+                            this.markerY = p1.y + (p2.y - p1.y) * frac;
+                            this.lat = p1.lat + (p2.lat - p1.lat) * frac + jitterLat;
+                            this.lng = p1.lng + (p2.lng - p1.lng) * frac + jitterLng;
+                            this.bearing = p1.brg;
+                            this.currentSpeed = Number(this.routeSpeed).toFixed(1);
+                        } else if (this.mode === 'random') {
+                            this.lat += jitterLat;
+                            this.lng += jitterLng;
+                            this.currentSpeed = '0.0';
+                            if (this.tickCount % 6 === 0) {
+                                this.jumpNextCity();
+                            }
+                        }
+                    }, 800);
+                },
+
+                switchMode(newMode) {
+                    this.mode = newMode;
+                    if (newMode === 'fixed') {
+                        this.selectFixedSpot(this.fixedIndex);
+                    } else if (newMode === 'route') {
+                        this.activeCityLabel = 'Mumbai Highway Route';
+                        this.routeProgress = 12;
+                    } else if (newMode === 'random') {
+                        this.jumpNextCity();
+                    }
+                },
+
+                selectFixedSpot(idx) {
+                    this.fixedIndex = idx;
+                    const spot = this.fixedSpots[idx];
+                    this.lat = spot.lat;
+                    this.lng = spot.lng;
+                    this.markerX = spot.x;
+                    this.markerY = spot.y;
+                    this.activeCityLabel = spot.name;
+                    this.currentSpeed = '0.0';
+                },
+
+                handleMapClick(event) {
+                    const rect = event.currentTarget.getBoundingClientRect();
+                    const xPct = Math.max(8, Math.min(92, ((event.clientX - rect.left) / rect.width) * 100));
+                    const yPct = Math.max(12, Math.min(88, ((event.clientY - rect.top) / rect.height) * 100));
+                    this.mode = 'fixed';
+                    this.markerX = xPct;
+                    this.markerY = yPct;
+                    this.lat = 19.010000 + ((100 - yPct) * 0.0018);
+                    this.lng = 72.820000 + (xPct * 0.0018);
+                    this.activeCityLabel = 'Custom Pin Drop';
+                    this.currentSpeed = '0.0';
+                },
+
+                jumpNextCity() {
+                    this.cityIndex = (this.cityIndex + 1) % this.worldCities.length;
+                    const city = this.worldCities[this.cityIndex];
+                    this.lat = city.lat;
+                    this.lng = city.lng;
+                    this.markerX = city.x;
+                    this.markerY = city.y;
+                    this.activeCityLabel = city.name;
+                    this.bearing = Math.floor(20 + Math.random() * 320);
+                },
+
+                togglePlay() {
+                    this.isPlaying = !this.isPlaying;
+                }
+            };
+        }
+    </script>
+</body>
 </html>
