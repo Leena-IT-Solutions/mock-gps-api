@@ -40,6 +40,15 @@ class LoginForm extends Form
             ]);
         }
 
+        $user = Auth::user();
+        if (! $user || strtolower($user->role ?: 'user') !== 'admin') {
+            Auth::guard('web')->logout();
+
+            throw ValidationException::withMessages([
+                'form.email' => 'Access denied: Only Admin accounts can sign in to the Web Admin Panel. User accounts are for the Android Mobile App only.',
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 

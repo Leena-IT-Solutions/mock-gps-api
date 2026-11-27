@@ -47,9 +47,9 @@ new #[Layout('layouts.guest')] class extends Component
 
         event(new Registered($user));
 
-        Auth::login($user);
+        session()->flash('status', "Account created with your {$trialDays}-Day Free Trial! Please sign in on the LITS Mock GPS Pro Android App to start mocking.");
 
-        $this->redirect(route('dashboard', absolute: false), navigate: true);
+        $this->redirect(route('login', absolute: false), navigate: true);
     }
 }; ?>
 

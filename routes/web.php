@@ -10,31 +10,14 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome');
 
-Route::view('dashboard', 'dashboard')
-    ->middleware(['auth', 'verified'])
-    ->name('dashboard');
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::view('dashboard', 'dashboard')->name('dashboard');
+    Route::view('subscribers', 'subscribers')->name('subscribers');
+    Route::view('payments', 'payments')->name('payments');
+    Route::view('mock-logs', 'mock-logs')->name('mock.logs');
+    Route::view('subscription-settings', 'subscription-settings')->name('subscription.settings');
+    Route::view('profile', 'profile')->name('profile');
 
-Route::view('subscribers', 'subscribers')
-    ->middleware(['auth'])
-    ->name('subscribers');
-
-Route::view('payments', 'payments')
-    ->middleware(['auth'])
-    ->name('payments');
-
-Route::view('mock-logs', 'mock-logs')
-    ->middleware(['auth'])
-    ->name('mock.logs');
-
-Route::view('subscription-settings', 'subscription-settings')
-    ->middleware(['auth'])
-    ->name('subscription.settings');
-
-Route::view('profile', 'profile')
-    ->middleware(['auth'])
-    ->name('profile');
-
-Route::middleware(['auth'])->group(function () {
     // Admin Actions on Subscribers
     Route::post('/subscribers/{user}/extend', function (User $user) {
         $settings = AppSetting::current();
