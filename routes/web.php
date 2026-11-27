@@ -126,9 +126,10 @@ Route::middleware(['auth'])->group(function () {
         $basePath = base_path();
         $logs = [];
 
-        $branch = trim(Process::path($basePath)->run('git -c safe.directory=* rev-parse --abbrev-ref HEAD')->output()) ?: 'main';
-        $logs[] = '$ git pull origin ' . $branch;
-        $pull = Process::path($basePath)->run("git -c safe.directory=* pull origin {$branch} 2>&1");
+        $branch = trim(Process::path($basePath)->run('git -c safe.directory=* -c core.fileMode=false rev-parse --abbrev-ref HEAD')->output()) ?: 'main';
+        $logs[] = '$ git fetch origin && git reset --hard origin/' . $branch;
+        Process::path($basePath)->run("git -c safe.directory=* -c core.fileMode=false fetch origin {$branch} 2>&1");
+        $pull = Process::path($basePath)->run("git -c safe.directory=* -c core.fileMode=false reset --hard origin/{$branch} 2>&1");
         $logs[] = trim($pull->output()) ?: 'Already up to date.';
 
         $logs[] = "\n$ php artisan migrate --force";
