@@ -33,7 +33,6 @@
                         <th class="pb-3">Status</th>
                         <th class="pb-3">Valid Until</th>
                         <th class="pb-3">Bound Android Device</th>
-                        <th class="pb-3">Live Mocking</th>
                         <th class="pb-3 text-end">Quick Actions</th>
                     </tr>
                 </thead>
@@ -91,24 +90,6 @@
                                     @endif
                                 @else
                                     <span class="text-gray-400 italic">No device bound yet</span>
-                                @endif
-                            </td>
-                            <td class="py-4 pr-4 text-xs">
-                                @if($u->is_mocking)
-                                    <span class="inline-flex items-center gap-1.5 text-emerald-400 font-bold">
-                                        <span class="h-2 w-2 rounded-full bg-emerald-400 animate-ping"></span>
-                                        {{ strtoupper($u->current_mock_mode ?: 'FIXED') }}
-                                    </span>
-                                    @if($u->last_mock_lat && $u->last_mock_lng)
-                                        <a href="https://www.google.com/maps?q={{ $u->last_mock_lat }},{{ $u->last_mock_lng }}" target="_blank" class="block font-mono text-[11px] text-sky-400 hover:underline">
-                                            {{ number_format($u->last_mock_lat, 4) }}, {{ number_format($u->last_mock_lng, 4) }} ↗
-                                        </a>
-                                    @endif
-                                @else
-                                    <span class="text-gray-500">Idle</span>
-                                    @if($u->last_seen_at)
-                                        <span class="block text-[11px] text-gray-400">Seen {{ $u->last_seen_at->diffForHumans() }}</span>
-                                    @endif
                                 @endif
                             </td>
                             <td class="py-4 text-end">

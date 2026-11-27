@@ -14,7 +14,6 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
     Route::view('subscribers', 'subscribers')->name('subscribers');
     Route::view('payments', 'payments')->name('payments');
-    Route::view('mock-logs', 'mock-logs')->name('mock.logs');
     Route::view('subscription-settings', 'subscription-settings')->name('subscription.settings');
     Route::view('profile', 'profile')->name('profile');
 

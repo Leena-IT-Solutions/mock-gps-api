@@ -42,26 +42,6 @@ class TelemetryController extends Controller
             'subscription_status' => $user->effectiveStatus(),
         ]);
 
-        // Log 'start' and 'stop' events, plus throttle 'heartbeat' log rows to at most 1 per minute per user
-        $shouldCreateLog = $validated['action'] !== 'heartbeat' || ! MockLog::where('user_id', $user->id)
-            ->where('created_at', '>=', now()->subMinute())
-            ->exists();
-
-        if ($shouldCreateLog) {
-            MockLog::create([
-                'user_id' => $user->id,
-                'device_id' => $validated['device_id'] ?? $user->device_id,
-                'device_model' => $validated['device_model'] ?? $user->device_model,
-                'action' => $validated['action'],
-                'mode' => $validated['mode'] ?? 'fixed',
-                'latitude' => $validated['latitude'] ?? null,
-                'longitude' => $validated['longitude'] ?? null,
-                'route_origin' => $validated['route_origin'] ?? null,
-                'route_destination' => $validated['route_destination'] ?? null,
-                'city_name' => $validated['city_name'] ?? null,
-            ]);
-        }
-
         return response()->json([
             'status' => true,
             'subscription' => $user->subscriptionSummary(),

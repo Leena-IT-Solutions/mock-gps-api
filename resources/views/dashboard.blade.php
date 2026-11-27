@@ -3,9 +3,11 @@
     $totalUsers = \App\Models\User::count();
     $activeSubscribers = \App\Models\User::where('subscription_ends_at', '>', now())->where('subscription_status', 'active')->count();
     $trialUsers = \App\Models\User::where('subscription_ends_at', '>', now())->where('subscription_status', 'trial')->count();
-    $liveMockingCount = \App\Models\User::where('is_mocking', true)->count();
+    $expiredUsers = \App\Models\User::where(function ($q) {
+        $q->whereNull('subscription_ends_at')->orWhere('subscription_ends_at', '<=', now());
+    })->count();
     $totalRevenue = \App\Models\Subscription::where('status', 'paid')->where('type', 'monthly')->sum('amount');
-    $liveUsers = \App\Models\User::where('is_mocking', true)->latest('last_seen_at')->limit(10)->get();
+    $recentSubscribers = \App\Models\User::latest()->limit(8)->get();
 @endphp
 
 <x-app-layout>
@@ -60,79 +62,83 @@
             </div>
 
             <div class="rounded-3xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 p-5 shadow-sm">
-                <div class="text-xs font-semibold uppercase tracking-wider text-gray-400">Mocking Live Now</div>
-                <div class="mt-2 text-2xl font-bold text-sky-500 flex items-center gap-2">
-                    <span>{{ $liveMockingCount }}</span>
-                    @if($liveMockingCount > 0)
-                        <span class="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-ping"></span>
-                    @endif
-                </div>
-                <div class="mt-1 text-xs text-gray-500 dark:text-gray-400">Active GPS devices</div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-gray-400">Expired Accounts</div>
+                <div class="mt-2 text-2xl font-bold text-rose-500">{{ $expiredUsers }}</div>
+                <div class="mt-1 text-xs text-gray-500 dark:text-gray-400">Trial or plan ended</div>
             </div>
         </div>
 
-        <!-- Currently Mocking Live Devices Card -->
+        <!-- Recent Subscribers Overview Card -->
         <div class="rounded-3xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 p-6 sm:p-8 shadow-sm">
             <div class="flex items-center justify-between pb-4 border-b border-gray-200 dark:border-gray-800">
                 <div>
-                    <h3 class="text-lg font-bold text-gray-900 dark:text-white">📍 Active Mocking Devices</h3>
-                    <p class="text-xs text-gray-500 dark:text-gray-400">Real-time feed of devices currently running Mock GPS</p>
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white">👥 Recent Subscribers & Devices</h3>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">Latest registered users, trial/paid status, and bound Android devices</p>
                 </div>
                 <a href="{{ route('subscribers') }}" wire:navigate class="text-xs font-semibold text-indigo-500 hover:text-indigo-400">
-                    View All Subscribers →
+                    Manage All Subscribers →
                 </a>
             </div>
 
-            @if($liveUsers->isEmpty())
-                <div class="py-8 text-center text-sm text-gray-500 dark:text-gray-400">
-                    No devices are actively mocking right now. When a user taps <strong>START MOCK</strong> in the Android app, their live coordinates appear here.
-                </div>
-            @else
-                <div class="mt-4 overflow-x-auto">
-                    <table class="w-full text-left text-sm">
-                        <thead>
-                            <tr class="border-b border-gray-200 dark:border-gray-800 text-[11px] font-semibold uppercase text-gray-400">
-                                <th class="pb-3">User</th>
-                                <th class="pb-3">Device</th>
-                                <th class="pb-3">Mode</th>
-                                <th class="pb-3">Mock Coordinates</th>
-                                <th class="pb-3">Last Heartbeat</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
-                            @foreach($liveUsers as $u)
-                                <tr>
-                                    <td class="py-3 font-medium text-gray-900 dark:text-white">
-                                        {{ $u->name }}
-                                        <span class="block text-xs text-gray-500">{{ $u->mobile }}</span>
-                                    </td>
-                                    <td class="py-3 text-xs text-gray-600 dark:text-gray-300">
-                                        {{ $u->device_model ?: 'Android Device' }}
-                                        <span class="block text-[11px] text-gray-400 font-mono">{{ $u->device_id }}</span>
-                                    </td>
-                                    <td class="py-3">
-                                        <span class="rounded-lg bg-indigo-500/10 text-indigo-400 px-2.5 py-1 text-xs font-bold uppercase">
-                                            {{ $u->current_mock_mode ?: 'fixed' }}
+            <div class="mt-4 overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead>
+                        <tr class="border-b border-gray-200 dark:border-gray-800 text-[11px] font-semibold uppercase text-gray-400">
+                            <th class="pb-3">User</th>
+                            <th class="pb-3">Role</th>
+                            <th class="pb-3">Status</th>
+                            <th class="pb-3">Bound Device</th>
+                            <th class="pb-3">Valid Until</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
+                        @foreach($recentSubscribers as $u)
+                            @php
+                                $summary = $u->subscriptionSummary();
+                                $status = $summary['status'];
+                                $role = strtolower($u->role ?: 'user');
+                            @endphp
+                            <tr>
+                                <td class="py-3 font-medium text-gray-900 dark:text-white">
+                                    {{ $u->name }}
+                                    <span class="block text-xs text-gray-500">{{ $u->email }} • {{ $u->mobile }}</span>
+                                </td>
+                                <td class="py-3">
+                                    @if($role === 'admin')
+                                        <span class="rounded-lg bg-purple-500/15 border border-purple-500/30 text-purple-300 px-2.5 py-0.5 text-[11px] font-bold uppercase">Admin</span>
+                                    @else
+                                        <span class="rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300 px-2.5 py-0.5 text-[11px] font-bold uppercase">User</span>
+                                    @endif
+                                </td>
+                                <td class="py-3">
+                                    @if($status === 'active')
+                                        <span class="rounded-lg bg-emerald-500/15 text-emerald-400 px-2.5 py-1 text-xs font-bold">
+                                            👑 ACTIVE ({{ $summary['days_remaining'] }}d)
                                         </span>
-                                    </td>
-                                    <td class="py-3 font-mono text-xs">
-                                        @if($u->last_mock_lat && $u->last_mock_lng)
-                                            <a href="https://www.google.com/maps?q={{ $u->last_mock_lat }},{{ $u->last_mock_lng }}" target="_blank" class="text-sky-400 hover:underline">
-                                                {{ number_format($u->last_mock_lat, 5) }}, {{ number_format($u->last_mock_lng, 5) }} ↗
-                                            </a>
-                                        @else
-                                            --
-                                        @endif
-                                    </td>
-                                    <td class="py-3 text-xs text-gray-500">
-                                        {{ $u->last_seen_at?->diffForHumans() ?? 'Just now' }}
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            @endif
+                                    @elseif($status === 'trial')
+                                        <span class="rounded-lg bg-amber-500/15 text-amber-400 px-2.5 py-1 text-xs font-bold">
+                                            🎁 TRIAL ({{ $summary['days_remaining'] }}d)
+                                        </span>
+                                    @else
+                                        <span class="rounded-lg bg-red-500/15 text-red-400 px-2.5 py-1 text-xs font-bold">
+                                            ⚠️ EXPIRED
+                                        </span>
+                                    @endif
+                                </td>
+                                <td class="py-3 text-xs text-gray-600 dark:text-gray-300">
+                                    {{ $u->device_model ?: 'No device bound' }}
+                                    @if($u->device_id)
+                                        <span class="block text-[11px] text-gray-400 font-mono">{{ $u->device_id }}</span>
+                                    @endif
+                                </td>
+                                <td class="py-3 text-xs text-gray-500">
+                                    {{ $u->subscription_ends_at?->format('d M Y, h:i A') ?? '--' }}
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
         </div>
 
         <!-- Git Self-Updater & Diagnostics Control Widget -->

@@ -138,23 +138,6 @@ new class extends Component
                 <span>{{ __('Payments & Trials') }}</span>
             </a>
 
-            <a href="{{ route('mock.logs') }}" wire:navigate
-               class="group flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all {{ request()->routeIs('mock.logs') ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25' : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800/70' }}">
-                <div class="flex items-center gap-3">
-                    <svg class="h-5 w-5 shrink-0 {{ request()->routeIs('mock.logs') ? 'text-white' : 'text-gray-400 group-hover:text-indigo-500 dark:text-gray-400' }}" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
-                    </svg>
-                    <span>{{ __('Live Mock Logs') }}</span>
-                </div>
-                @php $liveCount = \App\Models\User::where('is_mocking', true)->count(); @endphp
-                @if($liveCount > 0)
-                    <span class="rounded-lg bg-emerald-500/20 text-emerald-400 px-2 py-0.5 text-[11px] font-bold">
-                        {{ $liveCount }} LIVE
-                    </span>
-                @endif
-            </a>
-
             <div class="pt-4 px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
                 Configuration
             </div>
