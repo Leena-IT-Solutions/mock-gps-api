@@ -101,11 +101,11 @@
             </nav>
 
             <div class="flex items-center gap-2 sm:gap-2.5">
-                <a href="{{ route('app.download') }}" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 transition-all" title="Download or Update Android APK v{{ $appVersionName }}">
+                <a href="{{ route('app.download') }}" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 transition-all" title="Download or Update Android APK v{{ $appVersionName }}">
                     <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                     </svg>
-                    <span>APK v{{ $appVersionName }}</span>
+                    <span>Download APK v{{ $appVersionName }}</span>
                 </a>
                 @auth
                     @if(strtolower(auth()->user()->role ?: 'user') === 'admin')
@@ -116,10 +116,6 @@
                             </svg>
                         </a>
                     @endif
-                @else
-                    <a href="{{ route('login') }}" class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800/80 border border-slate-800 transition-colors">
-                        Admin Login
-                    </a>
                 @endauth
             </div>
         </div>
@@ -674,18 +670,15 @@
                                 Includes {{ $trialDays }}-Day Free Trial on Sign Up
                             </p>
 
-                            @auth
-                                <a href="{{ url('/dashboard') }}" class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-extrabold text-slate-950 bg-gradient-to-r from-emerald-400 to-sky-400 hover:brightness-110 transition-all">
-                                    <span>Manage Subscription</span>
-                                </a>
-                            @else
-                                <a href="{{ route('register') }}" class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-extrabold text-slate-950 bg-gradient-to-r from-emerald-400 to-sky-400 hover:brightness-110 transition-all">
-                                    <span>Create Account &amp; Start Free Trial</span>
-                                </a>
-                                <p class="text-[11px] text-slate-400">
-                                    Already registered? <a href="{{ route('login') }}" class="text-sky-400 hover:underline font-semibold">Sign in here</a>
-                                </p>
-                            @endauth
+                            <a href="{{ route('app.download') }}" class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-extrabold text-slate-950 bg-gradient-to-r from-emerald-400 to-sky-400 hover:brightness-110 transition-all">
+                                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                                </svg>
+                                <span>Download App to Start Free Trial</span>
+                            </a>
+                            <p class="text-[11px] text-slate-400">
+                                Install the Android APK and register inside the app to activate your {{ $trialDays }}-Day Free Trial.
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -717,7 +710,7 @@
                             <span class="text-sky-400 transition-transform group-open:rotate-45 text-xl leading-none" aria-hidden="true">+</span>
                         </summary>
                         <p class="mt-3 text-sm text-slate-300 leading-relaxed">
-                            The moment you register via the Android app or this website, your account is automatically activated with a {{ $trialDays }}-day free trial. You get full access to Fixed Mode, Route Simulation, and 44 World Cities with zero upfront payment required.
+                            The moment you register inside the Android app, your account is automatically activated with a {{ $trialDays }}-day free trial. You get full access to Fixed Mode, Route Simulation, and 44 World Cities with zero upfront payment required.
                         </p>
                     </details>
 
@@ -753,14 +746,21 @@
                 <span>•</span>
                 <span>Powered by Leena IT Solutions</span>
             </div>
-            <div class="flex items-center gap-5">
+            <div class="flex flex-wrap items-center justify-center gap-5">
                 <a href="#simulator" class="hover:text-slate-200 transition-colors">Simulator</a>
+                <a href="#download-app" class="hover:text-slate-200 transition-colors">Download &amp; Update APK</a>
                 <a href="#features" class="hover:text-slate-200 transition-colors">Features</a>
                 <a href="#pricing" class="hover:text-slate-200 transition-colors">Pricing</a>
                 @auth
-                    <a href="{{ url('/dashboard') }}" class="text-sky-400 font-semibold hover:underline">Dashboard</a>
+                    @if(strtolower(auth()->user()->role ?: 'user') === 'admin')
+                        <a href="{{ url('/dashboard') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-sky-400 font-semibold hover:bg-slate-800 transition-colors">
+                            <span>🛡️ Admin Dashboard</span>
+                        </a>
+                    @endif
                 @else
-                    <a href="{{ route('login') }}" class="text-sky-400 font-semibold hover:underline">Sign In</a>
+                    <a href="{{ route('login') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 font-semibold hover:text-white hover:bg-slate-800 transition-colors">
+                        <span>🔒 Admin Login</span>
+                    </a>
                 @endauth
             </div>
         </div>
