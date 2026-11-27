@@ -82,6 +82,13 @@ Route::middleware(['auth'])->group(function () {
         return back()->with('status', "Reset bound device for {$user->name}. They can now log in on a new phone.");
     })->name('subscribers.reset-device');
 
+    Route::post('/subscribers/{user}/toggle-role', function (User $user) {
+        $newRole = strtolower($user->role ?: 'user') === 'admin' ? 'user' : 'admin';
+        $user->update(['role' => $newRole]);
+
+        return back()->with('status', "Updated {$user->name}'s role to " . strtoupper($newRole) . '.');
+    })->name('subscribers.toggle-role');
+
     // Update Subscription & Razorpay Settings
     Route::post('/subscription-settings', function (Request $request) {
         $validated = $request->validate([

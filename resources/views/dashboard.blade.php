@@ -12,11 +12,16 @@
     <x-slot name="header">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
-                <h2 class="font-bold text-xl text-gray-900 dark:text-white leading-tight">
-                    {{ __('Subscription & Live Telemetry Dashboard') }}
+                <h2 class="font-bold text-xl text-gray-900 dark:text-white leading-tight flex items-center gap-2.5">
+                    <span>{{ __('Subscription & Live Telemetry Dashboard') }}</span>
+                    @if(strtolower(auth()->user()->role ?: 'user') === 'admin')
+                        <span class="rounded-lg bg-purple-500/15 border border-purple-500/30 px-2.5 py-0.5 text-xs font-bold uppercase text-purple-400">🛡️ Admin</span>
+                    @else
+                        <span class="rounded-lg bg-sky-500/15 border border-sky-500/30 px-2.5 py-0.5 text-xs font-bold uppercase text-sky-400">👤 User</span>
+                    @endif
                 </h2>
                 <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
-                    Welcome back, {{ auth()->user()->name }} • Plan: ₹{{ number_format($settings->monthly_price, 0) }}/month ({{ $settings->trial_days }}-Day Free Trial on registration)
+                    Welcome back, {{ auth()->user()->name }} ({{ ucfirst(auth()->user()->role ?: 'user') }}) • Plan: ₹{{ number_format($settings->monthly_price, 0) }}/month ({{ $settings->trial_days }}-Day Free Trial on registration)
                 </p>
             </div>
             <div class="flex items-center gap-2">

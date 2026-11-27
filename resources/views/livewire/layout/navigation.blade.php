@@ -184,10 +184,17 @@ new class extends Component
                         {{ $initials }}
                     </div>
                     <div class="min-w-0 flex-1">
-                        <p class="truncate text-sm font-semibold text-gray-900 dark:text-white"
-                           x-data="{{ json_encode(['name' => $user->name]) }}"
-                           x-text="name"
-                           x-on:profile-updated.window="name = $event.detail.name"></p>
+                        <div class="flex items-center justify-between gap-1.5">
+                            <p class="truncate text-sm font-semibold text-gray-900 dark:text-white"
+                               x-data="{{ json_encode(['name' => $user->name]) }}"
+                               x-text="name"
+                               x-on:profile-updated.window="name = $event.detail.name"></p>
+                            @if(strtolower($user->role ?: 'user') === 'admin')
+                                <span class="shrink-0 rounded-md bg-purple-500/15 border border-purple-500/30 px-1.5 py-0.5 text-[10px] font-bold uppercase text-purple-400">Admin</span>
+                            @else
+                                <span class="shrink-0 rounded-md bg-sky-500/15 border border-sky-500/30 px-1.5 py-0.5 text-[10px] font-bold uppercase text-sky-400">User</span>
+                            @endif
+                        </div>
                         <p class="truncate text-xs text-gray-500 dark:text-gray-400">{{ $user->email }}</p>
                         @if($user->mobile)
                             <p class="truncate text-[11px] text-indigo-600 dark:text-indigo-400 font-medium">{{ $user->mobile }}</p>

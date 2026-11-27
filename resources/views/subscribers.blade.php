@@ -29,6 +29,7 @@
                 <thead>
                     <tr class="border-b border-gray-200 dark:border-gray-800 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
                         <th class="pb-3">Subscriber</th>
+                        <th class="pb-3">Role</th>
                         <th class="pb-3">Status</th>
                         <th class="pb-3">Valid Until</th>
                         <th class="pb-3">Bound Android Device</th>
@@ -41,12 +42,24 @@
                         @php
                             $summary = $u->subscriptionSummary();
                             $status = $summary['status'];
+                            $userRole = strtolower($u->role ?: 'user');
                         @endphp
                         <tr>
                             <td class="py-4 pr-4">
                                 <div class="font-semibold text-gray-900 dark:text-white">{{ $u->name }}</div>
                                 <div class="text-xs text-gray-500">{{ $u->email }}</div>
                                 <div class="text-xs text-indigo-400 font-medium">{{ $u->mobile }}</div>
+                            </td>
+                            <td class="py-4 pr-4">
+                                @if($userRole === 'admin')
+                                    <span class="inline-flex items-center gap-1.5 rounded-xl bg-purple-500/15 border border-purple-500/30 px-2.5 py-1 text-xs font-bold text-purple-300">
+                                        🛡️ ADMIN
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1.5 rounded-xl bg-sky-500/15 border border-sky-500/30 px-2.5 py-1 text-xs font-bold text-sky-300">
+                                        👤 USER
+                                    </span>
+                                @endif
                             </td>
                             <td class="py-4 pr-4">
                                 @if($status === 'active')
@@ -100,6 +113,13 @@
                             </td>
                             <td class="py-4 text-end">
                                 <div class="inline-flex flex-wrap items-center justify-end gap-2">
+                                    <form method="POST" action="{{ route('subscribers.toggle-role', $u) }}">
+                                        @csrf
+                                        <button type="submit" class="rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 px-3 py-1.5 text-xs font-semibold text-purple-300 transition">
+                                            {{ $userRole === 'admin' ? 'Make User' : 'Make Admin' }}
+                                        </button>
+                                    </form>
+
                                     <form method="POST" action="{{ route('subscribers.extend', $u) }}">
                                         @csrf
                                         <button type="submit" class="rounded-xl bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 text-xs font-semibold text-white transition">
