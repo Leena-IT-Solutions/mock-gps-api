@@ -92,14 +92,6 @@
                 </div>
             </a>
 
-            <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
-                <a href="#simulator" class="hover:text-sky-400 transition-colors">Live Simulator</a>
-                <a href="#download-app" class="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors">Download &amp; Update APK</a>
-                <a href="#features" class="hover:text-sky-400 transition-colors">Engine Features</a>
-                <a href="#pricing" class="hover:text-sky-400 transition-colors">Pricing</a>
-                <a href="#faq" class="hover:text-sky-400 transition-colors">FAQ</a>
-            </nav>
-
             <div class="flex items-center gap-2 sm:gap-2.5">
                 <a href="{{ route('app.download') }}" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 transition-all" title="Download or Update Android APK v{{ $appVersionName }}">
                     <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
