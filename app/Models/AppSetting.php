@@ -41,9 +41,9 @@ class AppSetting extends Model
                 'currency' => 'INR',
                 'razorpay_key_id' => env('RAZORPAY_KEY_ID', ''),
                 'razorpay_key_secret' => env('RAZORPAY_KEY_SECRET', ''),
-                'app_version_name' => '1.3.2',
-                'app_version_code' => 6,
-                'app_release_notes' => 'Added 2Hz Google Play FusedLocationProvider support for WhatsApp Live Location & Google Maps, 1-Tap Wireless ADB Auto-Setup, and 3-Day Free Trial + ₹99/mo Razorpay instant activation.',
+                'app_version_name' => '1.3.3',
+                'app_version_code' => 7,
+                'app_release_notes' => 'Redesigned 3-Tab Multi-Page App UI (Map Studio, Pro Plan & Account, Engine & Settings), automatic in-app update banner, and 2Hz Google Play FusedLocationProvider for WhatsApp & Maps.',
             ]
         );
     }
