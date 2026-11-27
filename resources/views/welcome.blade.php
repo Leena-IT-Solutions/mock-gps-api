@@ -382,6 +382,60 @@
             </div>
         </section>
 
+        <!-- YOUTUBE VIDEO TUTORIAL & DEMO SECTION -->
+        <section id="video-tutorial" class="py-14 sm:py-20 border-t border-slate-800/80 bg-gradient-to-b from-slate-950 via-slate-900/50 to-slate-950">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+                <div class="text-center max-w-3xl mx-auto space-y-3">
+                    <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-bold uppercase tracking-wider">
+                        <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse" aria-hidden="true"></span>
+                        <span>Official Step-by-Step Video Guide</span>
+                    </span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+                        Watch How to Set Up &amp; Use Mock GPS Pro
+                    </h2>
+                    <p class="text-sm sm:text-base text-slate-400">
+                        See how to enable Mock Location, teleport anywhere with Fixed Pin, simulate real road driving routes, and spoof WhatsApp Live Location &amp; Google Maps in seconds.
+                    </p>
+                </div>
+
+                <!-- 16:9 Responsive YouTube Embed Card -->
+                <div class="relative rounded-3xl bg-slate-900/90 border border-slate-800 p-2.5 sm:p-4 shadow-2xl shadow-sky-950/60">
+                    <div class="relative w-full overflow-hidden rounded-2xl bg-slate-950" style="aspect-ratio: 16 / 9;">
+                        <iframe
+                            class="w-full h-full border-0"
+                            src="https://www.youtube.com/embed/u_ALY_ffpVM?rel=0"
+                            title="Mock GPS Pro — Official App Setup & Demo Tutorial"
+                            width="1280"
+                            height="720"
+                            loading="lazy"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            referrerpolicy="strict-origin-when-cross-origin"
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+
+                    <!-- Quick Action Bar Below Video -->
+                    <div class="mt-3.5 px-2 py-1 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold">
+                                ✓ No Root Required
+                            </span>
+                            <span>• Works on Android 8.0 to Android 15+</span>
+                        </div>
+                        <a href="https://youtu.be/u_ALY_ffpVM"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="inline-flex items-center gap-1.5 text-sky-400 hover:text-sky-300 font-semibold transition-colors">
+                            <span>Open directly on YouTube</span>
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- CORE ENGINE FEATURES SECTION -->
         <section id="features" class="py-16 sm:py-20 border-t border-slate-800/80 bg-slate-900/30">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
@@ -603,6 +657,7 @@
             </div>
             <div class="flex flex-wrap items-center justify-center gap-5">
                 <a href="#simulator" class="hover:text-slate-200 transition-colors">Simulator</a>
+                <a href="#video-tutorial" class="hover:text-slate-200 transition-colors">Video Tutorial</a>
                 <a href="{{ route('app.download') }}" class="hover:text-slate-200 transition-colors">Download App</a>
                 <a href="#features" class="hover:text-slate-200 transition-colors">Features</a>
                 <a href="#pricing" class="hover:text-slate-200 transition-colors">Pricing</a>
