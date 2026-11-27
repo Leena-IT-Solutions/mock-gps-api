@@ -92,24 +92,18 @@
                 </div>
             </a>
 
-            <div class="flex items-center gap-2 sm:gap-2.5">
-                <a href="{{ route('app.download') }}" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 transition-all" title="Download or Update Android APK v{{ $appVersionName }}">
-                    <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                    </svg>
-                    <span>Download APK v{{ $appVersionName }}</span>
-                </a>
-                @auth
-                    @if(strtolower(auth()->user()->role ?: 'user') === 'admin')
+            @auth
+                @if(strtolower(auth()->user()->role ?: 'user') === 'admin')
+                    <div class="flex items-center gap-2">
                         <a href="{{ url('/dashboard') }}" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 shadow-lg shadow-sky-500/25 transition-all">
                             <span>Admin Panel</span>
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
                             </svg>
                         </a>
-                    @endif
-                @endauth
-            </div>
+                    </div>
+                @endif
+            @endauth
         </div>
     </header>
 
