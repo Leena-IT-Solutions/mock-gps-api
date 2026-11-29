@@ -103,6 +103,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
             'app_version_name' => ['required', 'string', 'max:50'],
             'app_version_code' => ['required', 'integer', 'min:1'],
             'app_release_notes' => ['nullable', 'string', 'max:2000'],
+            'meta_pixel_id' => ['nullable', 'string', 'max:100'],
             'apk_file' => ['nullable', 'file', 'max:102400'], // up to 100 MB
         ]);
 

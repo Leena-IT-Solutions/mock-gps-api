@@ -17,6 +17,7 @@ class AppSetting extends Model
         'app_version_name',
         'app_version_code',
         'app_release_notes',
+        'meta_pixel_id',
     ];
 
     protected function casts(): array
@@ -44,6 +45,7 @@ class AppSetting extends Model
                 'app_version_name' => '1.3.3',
                 'app_version_code' => 7,
                 'app_release_notes' => 'Redesigned 3-Tab Multi-Page App UI (Map Studio, Pro Plan & Account, Engine & Settings), automatic in-app update banner, and 2Hz Google Play FusedLocationProvider for WhatsApp & Maps.',
+                'meta_pixel_id' => env('META_PIXEL_ID', ''),
             ]
         );
     }

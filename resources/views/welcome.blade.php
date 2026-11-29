@@ -9,6 +9,7 @@
     $apkFilePath = public_path('downloads/LITS-Mock-GPS-Pro.apk');
     $apkSizeMb = file_exists($apkFilePath) ? round(filesize($apkFilePath) / 1048576, 2) : 7.1;
     $apkUpdatedDate = file_exists($apkFilePath) ? date('d M Y', filemtime($apkFilePath)) : now()->format('d M Y');
+    $metaPixelId = trim((string) ($settings->meta_pixel_id ?? ''));
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
@@ -22,6 +23,46 @@
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800|jetbrains-mono:400,500,600&display=swap" rel="stylesheet" />
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    @if($metaPixelId !== '')
+    <!-- Meta Pixel Code (Facebook & Instagram Ads Conversion Tracking) -->
+    <script>
+        !function(f,b,e,v,n,t,s)
+        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+        n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t,s)}(window, document,'script',
+        'https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', '{{ $metaPixelId }}');
+        fbq('track', 'PageView');
+    </script>
+    <noscript>
+        <img height="1" width="1" style="display:none" alt=""
+             src="https://www.facebook.com/tr?id={{ $metaPixelId }}&ev=PageView&noscript=1" />
+    </noscript>
+    <!-- End Meta Pixel Code -->
+    @endif
+
+    <script>
+        window.trackApkDownload = function(sourceLabel) {
+            if (typeof window.fbq === 'function') {
+                window.fbq('track', 'Lead', {
+                    content_name: 'Mock GPS Pro APK v{{ $appVersionName }}',
+                    content_category: sourceLabel || 'APK Download',
+                    value: {{ (float) $settings->monthly_price }},
+                    currency: 'INR'
+                });
+                window.fbq('track', 'Purchase', {
+                    content_name: 'Mock GPS Pro APK v{{ $appVersionName }}',
+                    content_type: 'product',
+                    value: {{ (float) $settings->monthly_price }},
+                    currency: 'INR'
+                });
+            }
+        };
+    </script>
 
     <style>
         body {
@@ -225,7 +266,9 @@
 
                     <!-- Primary CTA: Single Download Android App Button -->
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
-                        <a href="{{ route('app.download') }}" class="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl text-sm sm:text-base font-extrabold text-slate-950 bg-gradient-to-r from-emerald-400 via-sky-400 to-indigo-400 hover:brightness-110 shadow-xl shadow-sky-500/20 transition-all">
+                        <a href="{{ route('app.download') }}"
+                           @click="window.trackApkDownload('Hero Download CTA')"
+                           class="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl text-sm sm:text-base font-extrabold text-slate-950 bg-gradient-to-r from-emerald-400 via-sky-400 to-indigo-400 hover:brightness-110 shadow-xl shadow-sky-500/20 transition-all">
                             <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                             </svg>
@@ -579,7 +622,9 @@
                                 Includes {{ $trialDays }}-Day Free Trial on Sign Up
                             </p>
 
-                            <a href="{{ route('app.download') }}" class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-extrabold text-slate-950 bg-gradient-to-r from-emerald-400 to-sky-400 hover:brightness-110 transition-all">
+                            <a href="{{ route('app.download') }}"
+                               onclick="window.trackApkDownload('Pricing Card Download CTA')"
+                               class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-extrabold text-slate-950 bg-gradient-to-r from-emerald-400 to-sky-400 hover:brightness-110 transition-all">
                                 <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                                 </svg>

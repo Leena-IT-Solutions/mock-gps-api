@@ -104,6 +104,18 @@
                     </div>
                 </div>
 
+                <div class="pt-4 border-t border-gray-200 dark:border-gray-800">
+                    <h3 class="text-base font-bold text-gray-900 dark:text-white">📈 Meta Pixel (Facebook &amp; Instagram Ads Conversion Tracking)</h3>
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                        Paste your 15-digit Meta Pixel ID below. The Welcome Page will automatically track <code class="text-indigo-400">PageView</code> and fire <code class="text-emerald-400">Lead</code> + <code class="text-sky-400">Purchase</code> conversion events whenever a visitor clicks "Download Android App".
+                    </p>
+
+                    <div class="mt-4">
+                        <x-input-label for="meta_pixel_id" :value="__('Meta Pixel ID (e.g. 123456789012345)')" />
+                        <x-text-input id="meta_pixel_id" name="meta_pixel_id" type="text" class="mt-1 block w-full font-mono" :value="old('meta_pixel_id', $settings->meta_pixel_id)" placeholder="Enter 15-digit Meta Pixel ID" />
+                    </div>
+                </div>
+
                 <div class="flex items-center gap-4 pt-2">
                     <x-primary-button>{{ __('Save Settings & Publish Release') }}</x-primary-button>
                 </div>
