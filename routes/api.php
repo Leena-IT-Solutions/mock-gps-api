@@ -23,6 +23,8 @@ Route::get('/app-version', function () {
 });
 
 Route::post('/check-mobile', [AuthController::class, 'checkMobile']);
+Route::post('/send-otp', [AuthController::class, 'sendOtp']);
+Route::post('/reset-password-otp', [AuthController::class, 'resetPasswordWithOtp']);
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 

@@ -111,8 +111,37 @@
                     </p>
 
                     <div class="mt-4">
-                        <x-input-label for="meta_pixel_id" :value="__('Meta Pixel ID (e.g. 123456789012345)')" />
+                        <x-input-label for="meta_pixel_id" :value="__('Meta Pixel ID (e.g. 1515698802113566)')" />
                         <x-text-input id="meta_pixel_id" name="meta_pixel_id" type="text" class="mt-1 block w-full font-mono" :value="old('meta_pixel_id', $settings->meta_pixel_id)" placeholder="Enter 15-digit Meta Pixel ID" />
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-gray-200 dark:border-gray-800">
+                    <h3 class="text-base font-bold text-gray-900 dark:text-white">💬 Meta WhatsApp Business Cloud API (OTP Verification &amp; Forgot Password)</h3>
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                        Credentials for automated WhatsApp 6-digit OTP verification on New User 3-Day Free Trial registration and Forgot Password reset.
+                    </p>
+
+                    <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <x-input-label for="whatsapp_phone_number_id" :value="__('WhatsApp Phone Number ID')" />
+                            <x-text-input id="whatsapp_phone_number_id" name="whatsapp_phone_number_id" type="text" class="mt-1 block w-full font-mono" :value="old('whatsapp_phone_number_id', $settings->whatsapp_phone_number_id)" placeholder="1235536072981098" />
+                        </div>
+
+                        <div>
+                            <x-input-label for="whatsapp_business_account_id" :value="__('WhatsApp Business Account ID (WABA ID)')" />
+                            <x-text-input id="whatsapp_business_account_id" name="whatsapp_business_account_id" type="text" class="mt-1 block w-full font-mono" :value="old('whatsapp_business_account_id', $settings->whatsapp_business_account_id)" placeholder="2934433673575027" />
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <x-input-label for="whatsapp_otp_template" :value="__('Authentication OTP Template Name')" />
+                        <x-text-input id="whatsapp_otp_template" name="whatsapp_otp_template" type="text" class="mt-1 block w-full font-mono" :value="old('whatsapp_otp_template', $settings->whatsapp_otp_template ?: 'otp_turf_booking')" placeholder="otp_turf_booking" />
+                    </div>
+
+                    <div class="mt-4">
+                        <x-input-label for="whatsapp_access_token" :value="__('Permanent System User Access Token')" />
+                        <textarea id="whatsapp_access_token" name="whatsapp_access_token" rows="3" class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600 shadow-sm text-xs font-mono">{{ old('whatsapp_access_token', $settings->whatsapp_access_token) }}</textarea>
                     </div>
                 </div>
 

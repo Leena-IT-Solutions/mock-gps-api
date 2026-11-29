@@ -18,6 +18,10 @@ class AppSetting extends Model
         'app_version_code',
         'app_release_notes',
         'meta_pixel_id',
+        'whatsapp_phone_number_id',
+        'whatsapp_business_account_id',
+        'whatsapp_otp_template',
+        'whatsapp_access_token',
     ];
 
     protected function casts(): array
@@ -42,10 +46,14 @@ class AppSetting extends Model
                 'currency' => 'INR',
                 'razorpay_key_id' => env('RAZORPAY_KEY_ID', ''),
                 'razorpay_key_secret' => env('RAZORPAY_KEY_SECRET', ''),
-                'app_version_name' => '1.3.4',
-                'app_version_code' => 8,
-                'app_release_notes' => 'Smart 2-Step Mobile Number Login & Instant 3-Day Free Trial Registration, 3-Tab Multi-Page UI, and 2Hz Fused GPS for WhatsApp & Maps.',
-                'meta_pixel_id' => env('META_PIXEL_ID', ''),
+                'app_version_name' => '1.3.5',
+                'app_version_code' => 9,
+                'app_release_notes' => 'Added WhatsApp OTP verification for New User 3-Day Free Trial registration, Forgot Password & Login via WhatsApp OTP, 3-Tab Multi-Page UI, and 2Hz Fused GPS for WhatsApp & Maps.',
+                'meta_pixel_id' => env('META_PIXEL_ID', '1515698802113566'),
+                'whatsapp_phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID', '1235536072981098'),
+                'whatsapp_business_account_id' => env('WHATSAPP_BUSINESS_ACCOUNT_ID', '2934433673575027'),
+                'whatsapp_otp_template' => env('WHATSAPP_OTP_TEMPLATE', 'otp_turf_booking'),
+                'whatsapp_access_token' => env('WHATSAPP_TOKEN', 'EAAUBGZBnC77YBSDzLTaqC8WvRPKn2YDPsZBjtmacAtl1fwh3I9kQoZCTzAbponWdU5l97FCwhRfQWI5Mk6ZBvfP3KHqR2qoj3DVrz07QtIa157hkzOLqOh54ixrywHfKGPH3d6ZACx6gwSZBAYNMDZAmGTkEYKYRS0Ccrk7D3U6sKmQ0isARVPxAqiuMZAVdEgZDZD'),
             ]
         );
     }

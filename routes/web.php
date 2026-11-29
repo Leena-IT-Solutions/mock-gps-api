@@ -104,6 +104,10 @@ Route::middleware(['auth', 'admin'])->group(function () {
             'app_version_code' => ['required', 'integer', 'min:1'],
             'app_release_notes' => ['nullable', 'string', 'max:2000'],
             'meta_pixel_id' => ['nullable', 'string', 'max:100'],
+            'whatsapp_phone_number_id' => ['nullable', 'string', 'max:100'],
+            'whatsapp_business_account_id' => ['nullable', 'string', 'max:100'],
+            'whatsapp_otp_template' => ['nullable', 'string', 'max:100'],
+            'whatsapp_access_token' => ['nullable', 'string', 'max:2000'],
             'apk_file' => ['nullable', 'file', 'max:102400'], // up to 100 MB
         ]);
 
