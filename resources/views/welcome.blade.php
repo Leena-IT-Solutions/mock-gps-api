@@ -46,22 +46,32 @@
     @endif
 
     <script>
-        window.trackApkDownload = function(sourceLabel) {
-            if (typeof window.fbq === 'function') {
-                window.fbq('track', 'Lead', {
-                    content_name: 'Mock GPS Pro APK v{{ $appVersionName }}',
-                    content_category: sourceLabel || 'APK Download',
-                    value: {{ (float) $settings->monthly_price }},
-                    currency: 'INR'
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('[data-track-apk-download]').forEach(function (link) {
+                link.addEventListener('click', function (e) {
+                    var sourceLabel = link.getAttribute('data-track-apk-download') || 'APK Download';
+                    var targetUrl = link.getAttribute('href');
+                    if (typeof window.fbq === 'function') {
+                        e.preventDefault();
+                        window.fbq('track', 'Lead', {
+                            content_name: 'Mock GPS Pro APK v{{ $appVersionName }}',
+                            content_category: sourceLabel,
+                            value: {{ (float) $settings->monthly_price }},
+                            currency: 'INR'
+                        });
+                        window.fbq('track', 'Purchase', {
+                            content_name: 'Mock GPS Pro APK v{{ $appVersionName }}',
+                            content_type: 'product',
+                            value: {{ (float) $settings->monthly_price }},
+                            currency: 'INR'
+                        });
+                        setTimeout(function () {
+                            window.location.href = targetUrl;
+                        }, 250);
+                    }
                 });
-                window.fbq('track', 'Purchase', {
-                    content_name: 'Mock GPS Pro APK v{{ $appVersionName }}',
-                    content_type: 'product',
-                    value: {{ (float) $settings->monthly_price }},
-                    currency: 'INR'
-                });
-            }
-        };
+            });
+        });
     </script>
 
     <style>
@@ -267,7 +277,7 @@
                     <!-- Primary CTA: Single Download Android App Button -->
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
                         <a href="{{ route('app.download') }}"
-                           @click="window.trackApkDownload('Hero Download CTA')"
+                           data-track-apk-download="Hero Download CTA"
                            class="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl text-sm sm:text-base font-extrabold text-slate-950 bg-gradient-to-r from-emerald-400 via-sky-400 to-indigo-400 hover:brightness-110 shadow-xl shadow-sky-500/20 transition-all">
                             <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
@@ -623,7 +633,7 @@
                             </p>
 
                             <a href="{{ route('app.download') }}"
-                               onclick="window.trackApkDownload('Pricing Card Download CTA')"
+                               data-track-apk-download="Pricing Card Download CTA"
                                class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-extrabold text-slate-950 bg-gradient-to-r from-emerald-400 to-sky-400 hover:brightness-110 transition-all">
                                 <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
@@ -703,7 +713,7 @@
             <div class="flex flex-wrap items-center justify-center gap-5">
                 <a href="#simulator" class="hover:text-slate-200 transition-colors">Simulator</a>
                 <a href="#video-tutorial" class="hover:text-slate-200 transition-colors">Video Tutorial</a>
-                <a href="{{ route('app.download') }}" class="hover:text-slate-200 transition-colors">Download App</a>
+                <a href="{{ route('app.download') }}" data-track-apk-download="Footer Download Link" class="hover:text-slate-200 transition-colors">Download App</a>
                 <a href="#features" class="hover:text-slate-200 transition-colors">Features</a>
                 <a href="#pricing" class="hover:text-slate-200 transition-colors">Pricing</a>
                 @auth
