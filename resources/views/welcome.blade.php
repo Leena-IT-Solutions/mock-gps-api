@@ -3,8 +3,8 @@
     $monthlyPrice = number_format((float) $settings->monthly_price, 0);
     $trialDays = (int) $settings->trial_days;
     $subDays = (int) $settings->subscription_days;
-    $appVersionName = $settings->app_version_name ?: '1.3.3';
-    $appVersionCode = (int) ($settings->app_version_code ?: 7);
+    $appVersionName = $settings->app_version_name ?: '1.3.4';
+    $appVersionCode = (int) ($settings->app_version_code ?: 8);
     $appReleaseNotes = $settings->app_release_notes ?: 'Added 2Hz Google Play FusedLocationProvider support for WhatsApp Live Location & Google Maps, 1-Tap Wireless ADB Auto-Setup, and 3-Day Free Trial + ₹99/mo Razorpay instant activation.';
     $apkFilePath = public_path('downloads/LITS-Mock-GPS-Pro.apk');
     $apkSizeMb = file_exists($apkFilePath) ? round(filesize($apkFilePath) / 1048576, 2) : 7.1;

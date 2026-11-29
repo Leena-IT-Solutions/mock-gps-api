@@ -42,9 +42,9 @@ class AppSetting extends Model
                 'currency' => 'INR',
                 'razorpay_key_id' => env('RAZORPAY_KEY_ID', ''),
                 'razorpay_key_secret' => env('RAZORPAY_KEY_SECRET', ''),
-                'app_version_name' => '1.3.3',
-                'app_version_code' => 7,
-                'app_release_notes' => 'Redesigned 3-Tab Multi-Page App UI (Map Studio, Pro Plan & Account, Engine & Settings), automatic in-app update banner, and 2Hz Google Play FusedLocationProvider for WhatsApp & Maps.',
+                'app_version_name' => '1.3.4',
+                'app_version_code' => 8,
+                'app_release_notes' => 'Smart 2-Step Mobile Number Login & Instant 3-Day Free Trial Registration, 3-Tab Multi-Page UI, and 2Hz Fused GPS for WhatsApp & Maps.',
                 'meta_pixel_id' => env('META_PIXEL_ID', ''),
             ]
         );

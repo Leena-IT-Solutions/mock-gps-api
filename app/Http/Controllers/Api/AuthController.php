@@ -13,6 +13,53 @@ use Illuminate\Validation\ValidationException;
 class AuthController extends Controller
 {
     /**
+     * Check whether a mobile number (or email) already exists so the Android app
+     * can dynamically show Step 2A (Password Login) or Step 2B (New User 3-Day Trial Registration).
+     */
+    public function checkMobile(Request $request): JsonResponse
+    {
+        $raw = trim((string) ($request->input('mobile') ?? $request->input('identifier') ?? ''));
+
+        if ($raw === '') {
+            return response()->json([
+                'status' => false,
+                'message' => 'Please enter your 10-digit mobile number.',
+            ], 422);
+        }
+
+        $isEmail = filter_var($raw, FILTER_VALIDATE_EMAIL) !== false;
+        $normalizedMobile = $isEmail ? $raw : preg_replace('/[^0-9]/', '', $raw);
+        if (! $isEmail && strlen($normalizedMobile) > 10 && str_starts_with($normalizedMobile, '91')) {
+            $normalizedMobile = substr($normalizedMobile, -10);
+        }
+
+        $user = $isEmail
+            ? User::where('email', strtolower($raw))->first()
+            : User::where('mobile', $normalizedMobile)->orWhere('mobile', $raw)->first();
+
+        $settings = AppSetting::current();
+        $trialDays = max(1, (int) $settings->trial_days);
+
+        if ($user) {
+            return response()->json([
+                'status' => true,
+                'exists' => true,
+                'user_name' => $user->name,
+                'mobile' => $user->mobile,
+                'message' => "Welcome back, {$user->name}! Enter your password to login.",
+            ]);
+        }
+
+        return response()->json([
+            'status' => true,
+            'exists' => false,
+            'mobile' => $normalizedMobile ?: $raw,
+            'trial_days' => $trialDays,
+            'message' => "New mobile number! Complete your Name, Email & Password below to activate your {$trialDays}-Day Free Trial.",
+        ]);
+    }
+
+    /**
      * Register a new user and automatically grant the 3-Day Free Trial.
      */
     public function register(Request $request): JsonResponse

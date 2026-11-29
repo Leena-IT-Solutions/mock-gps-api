@@ -22,6 +22,7 @@ Route::get('/app-version', function () {
     ]);
 });
 
+Route::post('/check-mobile', [AuthController::class, 'checkMobile']);
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
