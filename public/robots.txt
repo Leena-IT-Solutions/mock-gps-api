@@ -1,2 +1,13 @@
 User-agent: *
-Disallow:
+Allow: /
+Allow: /download-app
+Allow: /llms.txt
+Disallow: /dashboard
+Disallow: /subscribers
+Disallow: /payments
+Disallow: /subscription-settings
+Disallow: /profile
+Disallow: /git-info
+Disallow: /git-update
+
+Sitemap: https://mgps.infoleena.com/sitemap.xml

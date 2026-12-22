@@ -10,6 +10,75 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome');
 
+// Dynamic XML Sitemap with Image & Video SEO Extensions
+Route::get('/sitemap.xml', function () {
+    $baseUrl = rtrim(config('app.url') ?: url('/'), '/');
+    if (str_contains($baseUrl, 'localhost')) {
+        $baseUrl = url('/');
+    }
+    $apkPath = public_path('downloads/LITS-Mock-GPS-Pro.apk');
+    $lastMod = file_exists($apkPath)
+        ? date('c', filemtime($apkPath))
+        : now()->toAtomString();
+
+    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
+        . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
+        . ' xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'
+        . ' xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">' . "\n"
+        . '  <url>' . "\n"
+        . '    <loc>' . e($baseUrl . '/') . '</loc>' . "\n"
+        . '    <lastmod>' . e($lastMod) . '</lastmod>' . "\n"
+        . '    <changefreq>weekly</changefreq>' . "\n"
+        . '    <priority>1.0</priority>' . "\n"
+        . '    <image:image>' . "\n"
+        . '      <image:loc>' . e($baseUrl . '/images/og-cover.jpg') . '</image:loc>' . "\n"
+        . '      <image:title>Mock GPS Pro — 24/7 Android Fake GPS &amp; Route Simulator (No Root)</image:title>' . "\n"
+        . '    </image:image>' . "\n"
+        . '    <video:video>' . "\n"
+        . '      <video:thumbnail_loc>' . e($baseUrl . '/images/og-cover.jpg') . '</video:thumbnail_loc>' . "\n"
+        . '      <video:title>Mock GPS Pro — Official Android GPS &amp; Route Simulator Setup Guide</video:title>' . "\n"
+        . '      <video:description>Step-by-step video tutorial showing how to spoof GPS location on WhatsApp Live Location &amp; Google Maps, simulate real road driving routes, and cycle 44 world cities without root.</video:description>' . "\n"
+        . '      <video:player_loc>https://www.youtube.com/embed/u_ALY_ffpVM</video:player_loc>' . "\n"
+        . '    </video:video>' . "\n"
+        . '  </url>' . "\n"
+        . '</urlset>';
+
+    return response($xml, 200, [
+        'Content-Type' => 'application/xml; charset=UTF-8',
+    ]);
+})->name('sitemap');
+
+// AI Search / GEO Discovery File (ChatGPT, Gemini, Perplexity, Google AI Overviews)
+Route::get('/llms.txt', function () {
+    $settings = AppSetting::current();
+    $ver = $settings->app_version_name ?: '1.3.6';
+    $price = number_format((float) $settings->monthly_price, 0);
+    $trial = (int) $settings->trial_days;
+
+    $content = <<<TXT
+# Mock GPS Pro (LITS Mock GPS Pro)
+
+> Official 100% Ad-Free 24/7 Android GPS Mocking & Real Road Route Driving Simulator APK (Android 8.0 to Android 15+, No Root Required).
+
+## Unique Selling Propositions (USPs)
+- **2 Hz Triple-Layer Fused Location Injection**: Injects coordinates every 500ms simultaneously into Android `GPS_PROVIDER`, `NETWORK_PROVIDER`, `FUSED_PROVIDER`, and Google Play Services `FusedLocationProviderClient` so WhatsApp Live Location, Google Maps, and modern apps never rubber-band back to real Wi-Fi/Cell towers.
+- **No Root & No PC Required**: Includes a built-in on-device TLS 1.3 Wireless Debugging ADB Auto-Setup engine (`appops` mock authorization) safe for banking and UPI apps.
+- **Real Road Polyline Route Driving Simulator**: Simulates realistic turn-by-turn driving along Google Directions road curves with configurable duration (15 minutes to 12 hours), live speed (km/h), compass bearing, and ±1.5m natural sensor micro-jitter.
+- **44 Global Cities Auto-Teleport**: Automatically cycles through 44 major international hubs on a timer.
+- **24/7 Foreground WakeLock**: Persistent Android foreground service with CPU WakeLock and boot recovery prevents background termination when the screen is off.
+- **100% Ad-Free & Affordable**: Instant {$trial}-Day Full Pro Free Trial via WhatsApp OTP verification, followed by ₹{$price} INR / 30 days with instant Razorpay UPI/Card auto-activation.
+
+## Key Links
+- Website & Live Simulator: https://mgps.infoleena.com/
+- Direct Official Android APK Download (v{$ver}): https://mgps.infoleena.com/download-app
+- Official Setup & Feature Demo Video: https://youtu.be/u_ALY_ffpVM
+TXT;
+
+    return response($content, 200, [
+        'Content-Type' => 'text/plain; charset=UTF-8',
+    ]);
+})->name('llms.txt');
+
 // Public Android APK Download & Update Route
 Route::get('/download-app', function () {
     $settings = AppSetting::current();
