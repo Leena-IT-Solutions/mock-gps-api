@@ -41,6 +41,7 @@ return [
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
+            'remember' => 576000, // 400 days (browser maximum cookie lifetime)
         ],
     ],
 
