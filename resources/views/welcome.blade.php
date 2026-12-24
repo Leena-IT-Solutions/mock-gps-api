@@ -11,6 +11,10 @@
     $apkUpdatedDate = file_exists($apkFilePath) ? date('d M Y', filemtime($apkFilePath)) : now()->format('d M Y');
     $apkIsoDate = file_exists($apkFilePath) ? date('Y-m-d', filemtime($apkFilePath)) : now()->format('Y-m-d');
     $metaPixelId = trim((string) ($settings->meta_pixel_id ?? ''));
+    $googleVerifyToken = trim((string) ($settings->google_site_verification ?? ''));
+    $bingVerifyToken = trim((string) ($settings->bing_site_verification ?? ''));
+    $yandexVerifyToken = trim((string) ($settings->yandex_site_verification ?? ''));
+    $gaMeasurementId = trim((string) ($settings->google_analytics_id ?? ''));
 
     $canonicalUrl = url('/');
     $ogImageUrl = asset('images/og-cover.jpg');
@@ -167,9 +171,24 @@
     <link rel="alternate" hreflang="en" href="{{ $canonicalUrl }}">
     <link rel="alternate" hreflang="x-default" href="{{ $canonicalUrl }}">
 
-    <!-- Favicon & App Icon -->
+    <!-- Search Engine Ownership Verification Tags -->
+    @if($googleVerifyToken !== '')
+    <meta name="google-site-verification" content="{{ $googleVerifyToken }}">
+    @endif
+    @if($bingVerifyToken !== '')
+    <meta name="msvalidate.01" content="{{ $bingVerifyToken }}">
+    @endif
+    @if($yandexVerifyToken !== '')
+    <meta name="yandex-verification" content="{{ $yandexVerifyToken }}">
+    @endif
+
+    <!-- Favicon, Google Search 48x48 Icon & Web App Manifest -->
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
-    <link rel="apple-touch-icon" href="{{ asset('favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="48x48" href="{{ asset('favicon-48x48.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('images/icon-192.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
+    <link rel="manifest" href="{{ asset('site.webmanifest') }}">
 
     <!-- Open Graph / WhatsApp / Facebook / LinkedIn Rich Preview -->
     <meta property="og:type" content="website">
@@ -196,6 +215,17 @@
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800|jetbrains-mono:400,500,600&display=swap" rel="stylesheet" />
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    @if($gaMeasurementId !== '')
+    <!-- Google Analytics 4 (GA4) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ urlencode($gaMeasurementId) }}"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', @json($gaMeasurementId));
+    </script>
+    @endif
 
     @if($metaPixelId !== '')
     <!-- Meta Pixel Code (Facebook & Instagram Ads Conversion Tracking) -->

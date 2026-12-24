@@ -5,20 +5,26 @@ use App\Models\Subscription;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome');
 
-// Dynamic XML Sitemap with Image & Video SEO Extensions
-Route::get('/sitemap.xml', function () {
-    $baseUrl = rtrim(config('app.url') ?: url('/'), '/');
-    if (str_contains($baseUrl, 'localhost')) {
-        $baseUrl = url('/');
-    }
+// Dynamic XML Sitemap with Google Image & Video SEO Extensions
+Route::get('/sitemap.xml', function (Request $request) {
+    $host = $request->getHost();
+    $isLocal = in_array($host, ['localhost', '127.0.0.1'], true);
+    $baseUrl = ($isLocal ? $request->getScheme() : 'https') . '://' . $request->getHttpHost();
+
     $apkPath = public_path('downloads/LITS-Mock-GPS-Pro.apk');
-    $lastMod = file_exists($apkPath)
-        ? date('c', filemtime($apkPath))
+    $welcomePath = resource_path('views/welcome.blade.php');
+    $latestMtime = max(
+        file_exists($apkPath) ? (int) filemtime($apkPath) : 0,
+        file_exists($welcomePath) ? (int) filemtime($welcomePath) : 0
+    );
+    $lastMod = $latestMtime > 0
+        ? date('c', $latestMtime)
         : now()->toAtomString();
 
     $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
@@ -33,18 +39,23 @@ Route::get('/sitemap.xml', function () {
         . '    <image:image>' . "\n"
         . '      <image:loc>' . e($baseUrl . '/images/og-cover.jpg') . '</image:loc>' . "\n"
         . '      <image:title>Mock GPS Pro — 24/7 Android Fake GPS &amp; Route Simulator (No Root)</image:title>' . "\n"
+        . '      <image:caption>Official 100% Ad-Free 24/7 Android GPS Mocking &amp; Real Road Route Driving Simulator APK with 2 Hz FusedLocationProvider.</image:caption>' . "\n"
         . '    </image:image>' . "\n"
         . '    <video:video>' . "\n"
         . '      <video:thumbnail_loc>' . e($baseUrl . '/images/og-cover.jpg') . '</video:thumbnail_loc>' . "\n"
         . '      <video:title>Mock GPS Pro — Official Android GPS &amp; Route Simulator Setup Guide</video:title>' . "\n"
         . '      <video:description>Step-by-step video tutorial showing how to spoof GPS location on WhatsApp Live Location &amp; Google Maps, simulate real road driving routes, and cycle 44 world cities without root.</video:description>' . "\n"
         . '      <video:player_loc>https://www.youtube.com/embed/u_ALY_ffpVM</video:player_loc>' . "\n"
+        . '      <video:publication_date>2026-11-28T00:00:00+05:30</video:publication_date>' . "\n"
+        . '      <video:family_friendly>yes</video:family_friendly>' . "\n"
+        . '      <video:live>no</video:live>' . "\n"
         . '    </video:video>' . "\n"
         . '  </url>' . "\n"
         . '</urlset>';
 
     return response($xml, 200, [
         'Content-Type' => 'application/xml; charset=UTF-8',
+        'X-Robots-Tag' => 'noindex',
     ]);
 })->name('sitemap');
 
@@ -71,6 +82,7 @@ Route::get('/llms.txt', function () {
 ## Key Links
 - Website & Live Simulator: https://mgps.infoleena.com/
 - Direct Official Android APK Download (v{$ver}): https://mgps.infoleena.com/download-app
+- XML Sitemap: https://mgps.infoleena.com/sitemap.xml
 - Official Setup & Feature Demo Video: https://youtu.be/u_ALY_ffpVM
 TXT;
 
@@ -78,6 +90,18 @@ TXT;
         'Content-Type' => 'text/plain; charset=UTF-8',
     ]);
 })->name('llms.txt');
+
+// Automatic IndexNow Ownership Key Verification File (Bing, DuckDuckGo, Yahoo, Yandex, Ecosia)
+Route::get('/{key}.txt', function (string $key) {
+    $settings = AppSetting::current();
+    if (empty($settings->indexnow_key) || ! hash_equals((string) $settings->indexnow_key, $key)) {
+        abort(404);
+    }
+
+    return response($settings->indexnow_key, 200, [
+        'Content-Type' => 'text/plain; charset=UTF-8',
+    ]);
+})->where('key', '[a-f0-9]{32}')->name('indexnow.key');
 
 // Public Android APK Download & Update Route
 Route::get('/download-app', function () {
@@ -104,6 +128,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::view('subscribers', 'subscribers')->name('subscribers');
     Route::view('payments', 'payments')->name('payments');
     Route::view('subscription-settings', 'subscription-settings')->name('subscription.settings');
+    Route::view('seo-settings', 'seo-settings')->name('seo.settings');
     Route::view('profile', 'profile')->name('profile');
 
     // Admin Actions on Subscribers
@@ -160,6 +185,90 @@ Route::middleware(['auth', 'admin'])->group(function () {
         return back()->with('status', "Updated {$user->name}'s role to " . strtoupper($newRole) . '.');
     })->name('subscribers.toggle-role');
 
+    // Update Search Engine Verification & Google Analytics 4 Settings
+    Route::post('/seo-settings', function (Request $request) {
+        $validated = $request->validate([
+            'google_site_verification' => ['nullable', 'string', 'max:500'],
+            'bing_site_verification' => ['nullable', 'string', 'max:500'],
+            'yandex_site_verification' => ['nullable', 'string', 'max:500'],
+            'google_analytics_id' => ['nullable', 'string', 'max:50'],
+        ]);
+
+        $gaId = strtoupper(trim((string) ($validated['google_analytics_id'] ?? '')));
+        if ($gaId !== '' && ! preg_match('/^(G|GT|UA|AW)-[A-Z0-9\-]+$/', $gaId)) {
+            return back()
+                ->withErrors(['google_analytics_id' => 'Enter a valid Google Analytics 4 Measurement ID starting with G- (for example: G-XXXXXXXXXX).'])
+                ->withInput();
+        }
+
+        $settings = AppSetting::current();
+        $settings->update([
+            'google_site_verification' => AppSetting::extractVerificationToken($validated['google_site_verification'] ?? null),
+            'bing_site_verification' => AppSetting::extractVerificationToken($validated['bing_site_verification'] ?? null),
+            'yandex_site_verification' => AppSetting::extractVerificationToken($validated['yandex_site_verification'] ?? null),
+            'google_analytics_id' => $gaId ?: null,
+        ]);
+
+        return back()->with('status', 'Search engine verification tags & Google Analytics settings saved! You can now click "Verify" in Google Search Console or Bing Webmaster Tools.');
+    })->name('seo.settings.update');
+
+    // 1-Click Instant Search Engine Indexing via IndexNow (Bing, Yahoo, DuckDuckGo, Yandex, Ecosia)
+    Route::post('/seo-settings/ping-indexnow', function (Request $request) {
+        $settings = AppSetting::current();
+        if (empty($settings->indexnow_key)) {
+            $settings->indexnow_key = bin2hex(random_bytes(16));
+            $settings->save();
+        }
+
+        $reqHost = $request->getHost();
+        $publicHost = in_array($reqHost, ['localhost', '127.0.0.1'], true)
+            ? 'mgps.infoleena.com'
+            : $reqHost;
+        $publicBase = 'https://' . $publicHost;
+        $key = $settings->indexnow_key;
+
+        try {
+            $response = Http::timeout(10)
+                ->acceptJson()
+                ->post('https://api.indexnow.org/indexnow', [
+                    'host' => $publicHost,
+                    'key' => $key,
+                    'keyLocation' => "{$publicBase}/{$key}.txt",
+                    'urlList' => [
+                        "{$publicBase}/",
+                        "{$publicBase}/sitemap.xml",
+                        "{$publicBase}/llms.txt",
+                    ],
+                ]);
+
+            $code = $response->status();
+            if (in_array($code, [200, 202], true)) {
+                $msg = "HTTP {$code} — Accepted! IndexNow notified Bing, DuckDuckGo, Yahoo, Yandex & Ecosia to crawl {$publicBase}/.";
+                $settings->update([
+                    'indexnow_last_pinged_at' => now(),
+                    'indexnow_last_status' => $msg,
+                ]);
+
+                return back()->with('status', $msg);
+            }
+
+            $errMsg = "HTTP {$code} — IndexNow responded: " . mb_substr(trim($response->body()), 0, 220) . " (Make sure you clicked Pull & Update on {$publicHost} so {$publicBase}/{$key}.txt is live.)";
+            $settings->update([
+                'indexnow_last_pinged_at' => now(),
+                'indexnow_last_status' => $errMsg,
+            ]);
+
+            return back()->with('error_status', $errMsg);
+        } catch (\Throwable $e) {
+            $errMsg = 'Connection error while pinging IndexNow: ' . mb_substr($e->getMessage(), 0, 220);
+            $settings->update([
+                'indexnow_last_status' => $errMsg,
+            ]);
+
+            return back()->with('error_status', $errMsg);
+        }
+    })->name('seo.settings.ping');
+
     // Update Subscription, Razorpay & App APK Release Settings
     Route::post('/subscription-settings', function (Request $request) {
         $validated = $request->validate([
@@ -180,17 +289,41 @@ Route::middleware(['auth', 'admin'])->group(function () {
             'apk_file' => ['nullable', 'file', 'max:102400'], // up to 100 MB
         ]);
 
+        $uploadedNewApk = false;
         if ($request->hasFile('apk_file')) {
             $dir = public_path('downloads');
             if (! is_dir($dir)) {
                 mkdir($dir, 0755, true);
             }
             $request->file('apk_file')->move($dir, 'LITS-Mock-GPS-Pro.apk');
+            $uploadedNewApk = true;
         }
 
         unset($validated['apk_file']);
         $settings = AppSetting::current();
         $settings->update($validated);
+
+        // Automatically notify IndexNow search engines when a new APK version is published on production
+        if ($uploadedNewApk && ! in_array($request->getHost(), ['localhost', '127.0.0.1'], true) && ! empty($settings->indexnow_key)) {
+            try {
+                $host = $request->getHost();
+                $key = $settings->indexnow_key;
+                $res = Http::timeout(5)->acceptJson()->post('https://api.indexnow.org/indexnow', [
+                    'host' => $host,
+                    'key' => $key,
+                    'keyLocation' => "https://{$host}/{$key}.txt",
+                    'urlList' => ["https://{$host}/", "https://{$host}/sitemap.xml"],
+                ]);
+                if (in_array($res->status(), [200, 202], true)) {
+                    $settings->update([
+                        'indexnow_last_pinged_at' => now(),
+                        'indexnow_last_status' => "Auto-pinged on v{$settings->app_version_name} release (HTTP {$res->status()}).",
+                    ]);
+                }
+            } catch (\Throwable) {
+                // Non-blocking
+            }
+        }
 
         return back()->with('status', 'Subscription, Razorpay & Android APK release settings saved successfully!');
     })->name('subscription.settings.update');

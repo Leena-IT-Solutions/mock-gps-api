@@ -1,13 +1,61 @@
+# Official robots.txt for Mock GPS Pro (https://mgps.infoleena.com)
 User-agent: *
 Allow: /
 Allow: /download-app
 Allow: /llms.txt
+Allow: /site.webmanifest
+Allow: /favicon.ico
+Allow: /favicon.svg
+Allow: /favicon-48x48.png
+Allow: /apple-touch-icon.png
+Allow: /build/
+Allow: /images/
+
+# Block private admin, auth & internal endpoints from search indexing
+Disallow: /login
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /verify-email
+Disallow: /confirm-password
 Disallow: /dashboard
 Disallow: /subscribers
 Disallow: /payments
 Disallow: /subscription-settings
+Disallow: /seo-settings
 Disallow: /profile
 Disallow: /git-info
 Disallow: /git-update
+Disallow: /livewire/
+
+# Explicitly welcome Search & AI Answer Engine crawlers
+User-agent: Googlebot
+Allow: /
+
+User-agent: Googlebot-Image
+Allow: /images/
+
+User-agent: Googlebot-Video
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
 
 Sitemap: https://mgps.infoleena.com/sitemap.xml
