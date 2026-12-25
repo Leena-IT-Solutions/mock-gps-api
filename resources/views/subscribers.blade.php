@@ -251,9 +251,6 @@
                     <!-- Row 2: Full-Width Action Bar on Next Line -->
                     <footer class="mt-4 pt-3.5 border-t border-gray-200 dark:border-gray-800 flex flex-wrap items-center justify-between gap-2">
                         <div class="action-btn-group">
-                            <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mr-1">
-                                Actions:
-                            </span>
                             @if($waUrl)
                                 <a href="{{ $waUrl }}"
                                    target="_blank"
