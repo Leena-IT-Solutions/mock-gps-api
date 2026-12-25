@@ -28,19 +28,11 @@
     </x-slot>
 
     <style>
-        /* Responsive Card Grid with Subgrid Region Alignment */
-        .subscribers-card-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(min(100%, 23rem), 1fr));
-            gap: 1.25rem;
-        }
-        .subscriber-card {
-            container: subcard / inline-size;
-            display: grid;
-            grid-row: span 3;
-            grid-template-rows: auto 1fr auto;
-            grid-template-rows: subgrid;
-            row-gap: 1rem;
+        /* Full-Width Stacked Subscriber Cards */
+        .subscribers-card-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
         }
         .subscriber-card[hidden] {
             display: none;
@@ -48,7 +40,6 @@
         .action-btn-group {
             display: flex;
             flex-wrap: wrap;
-            flex-wrap: balance;
             gap: 0.5rem;
             align-items: safe center;
         }
@@ -115,8 +106,8 @@
             </div>
         </search>
 
-        <!-- Responsive Subscriber Cards Grid -->
-        <div id="subscribers-grid" class="subscribers-card-grid">
+        <!-- Full-Width Subscriber Cards List -->
+        <div id="subscribers-grid" class="subscribers-card-list">
             @foreach($users as $u)
                 @php
                     $summary = $u->subscriptionSummary();
@@ -170,61 +161,61 @@
                 <article data-subscriber-card
                          data-card-status="{{ $status }}"
                          data-card-search="{{ $searchHaystack }}"
-                         class="subscriber-card rounded-3xl bg-white dark:bg-gray-900 border {{ $statusAccentBorder }} p-5 shadow-sm transition-colors">
+                         class="subscriber-card w-full rounded-3xl bg-white dark:bg-gray-900 border {{ $statusAccentBorder }} p-5 sm:p-6 shadow-sm transition-colors">
 
-                    <!-- Region 1: Header (Avatar, Name/Contact & Status/Role Badges) -->
-                    <header class="flex items-start justify-between gap-3">
-                        <div class="flex items-start gap-3 min-w-0">
-                            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-indigo-600/15 border border-indigo-500/30 text-indigo-600 dark:text-indigo-300 font-bold text-sm">
+                    <!-- Row 1: Subscriber Identity, Status/Role, Valid Until & Bound Android Device -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-4 items-center">
+                        <!-- Identity (4 cols) -->
+                        <div class="xl:col-span-4 flex items-center gap-3.5 min-w-0">
+                            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-600/15 border border-indigo-500/30 text-indigo-600 dark:text-indigo-300 font-bold text-sm">
                                 {{ $initials }}
                             </div>
                             <div class="min-w-0">
-                                <h3 class="truncate text-base font-bold text-gray-900 dark:text-white" title="{{ $u->name }}">
+                                <h3 class="text-base font-bold text-gray-900 dark:text-white break-words">
                                     {{ $u->name }}
                                 </h3>
-                                <p class="truncate text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                                <p class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
                                     {{ $u->mobile ?: 'No mobile number' }}
                                 </p>
-                                <p class="truncate text-xs text-gray-500 dark:text-gray-400" title="{{ $u->email }}">
+                                <p class="text-xs text-gray-500 dark:text-gray-400 break-all">
                                     {{ $u->email }}
                                 </p>
                             </div>
                         </div>
 
-                        <div class="flex flex-col items-end gap-1.5 shrink-0">
+                        <!-- Role & Status Badges (2 cols) -->
+                        <div class="xl:col-span-2 flex flex-wrap xl:flex-col items-start gap-2">
                             @if($status === 'active')
-                                <span class="inline-flex items-center gap-1 rounded-xl bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-                                    👑 ACTIVE ({{ $summary['days_remaining'] }}d)
+                                <span class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                                    👑 ACTIVE ({{ $summary['days_remaining'] }}d left)
                                 </span>
                             @elseif($status === 'trial')
-                                <span class="inline-flex items-center gap-1 rounded-xl bg-amber-500/15 border border-amber-500/30 px-2.5 py-1 text-[11px] font-bold text-amber-600 dark:text-amber-400">
-                                    🎁 TRIAL ({{ $summary['days_remaining'] }}d)
+                                <span class="inline-flex items-center gap-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 px-3 py-1 text-xs font-bold text-amber-600 dark:text-amber-400">
+                                    🎁 TRIAL ({{ $summary['days_remaining'] }}d left)
                                 </span>
                             @else
-                                <span class="inline-flex items-center gap-1 rounded-xl bg-red-500/15 border border-red-500/30 px-2.5 py-1 text-[11px] font-bold text-red-600 dark:text-red-400">
+                                <span class="inline-flex items-center gap-1.5 rounded-xl bg-red-500/15 border border-red-500/30 px-3 py-1 text-xs font-bold text-red-600 dark:text-red-400">
                                     ⚠️ EXPIRED
                                 </span>
                             @endif
 
                             @if($userRole === 'admin')
-                                <span class="inline-flex items-center gap-1 rounded-lg bg-purple-500/15 border border-purple-500/30 px-2 py-0.5 text-[10px] font-bold uppercase text-purple-600 dark:text-purple-300">
+                                <span class="inline-flex items-center gap-1 rounded-lg bg-purple-500/15 border border-purple-500/30 px-2.5 py-0.5 text-[11px] font-bold uppercase text-purple-600 dark:text-purple-300">
                                     🛡️ Admin
                                 </span>
                             @else
-                                <span class="inline-flex items-center gap-1 rounded-lg bg-sky-500/15 border border-sky-500/30 px-2 py-0.5 text-[10px] font-bold uppercase text-sky-600 dark:text-sky-300">
+                                <span class="inline-flex items-center gap-1 rounded-lg bg-sky-500/15 border border-sky-500/30 px-2.5 py-0.5 text-[11px] font-bold uppercase text-sky-600 dark:text-sky-300">
                                     👤 User
                                 </span>
                             @endif
                         </div>
-                    </header>
 
-                    <!-- Region 2: Content (Validity & Bound Android Device Tiles) -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div class="rounded-2xl bg-gray-50 dark:bg-gray-950/60 border border-gray-200/70 dark:border-gray-800/80 p-3">
+                        <!-- Valid Until Tile (3 cols) -->
+                        <div class="xl:col-span-3 rounded-2xl bg-gray-50 dark:bg-gray-950/60 border border-gray-200/70 dark:border-gray-800/80 px-4 py-3">
                             <span class="block text-[10px] font-semibold uppercase tracking-wider text-gray-400">
                                 Valid Until
                             </span>
-                            <p class="mt-1 text-xs font-bold text-gray-800 dark:text-gray-200">
+                            <p class="mt-1 text-xs sm:text-sm font-bold text-gray-800 dark:text-gray-200">
                                 {{ $currentExpiryLabel }}
                             </p>
                             <span class="mt-0.5 block text-[11px] text-gray-500 dark:text-gray-400">
@@ -232,12 +223,13 @@
                             </span>
                         </div>
 
-                        <div class="rounded-2xl bg-gray-50 dark:bg-gray-950/60 border border-gray-200/70 dark:border-gray-800/80 p-3 min-w-0">
+                        <!-- Bound Android Device Tile (3 cols) -->
+                        <div class="xl:col-span-3 rounded-2xl bg-gray-50 dark:bg-gray-950/60 border border-gray-200/70 dark:border-gray-800/80 px-4 py-3 min-w-0">
                             <span class="block text-[10px] font-semibold uppercase tracking-wider text-gray-400">
                                 Bound Android Device
                             </span>
                             @if($u->device_id)
-                                <p class="mt-1 truncate text-xs font-bold text-gray-800 dark:text-gray-200" title="{{ $u->device_model ?: 'Android Phone' }}">
+                                <p class="mt-1 truncate text-xs sm:text-sm font-bold text-gray-800 dark:text-gray-200" title="{{ $u->device_model ?: 'Android Phone' }}">
                                     📱 {{ $u->device_model ?: 'Android Phone' }}
                                 </p>
                                 <span class="mt-0.5 block truncate font-mono text-[11px] text-gray-400" title="{{ $u->device_id }}">
@@ -245,7 +237,7 @@
                                 </span>
                                 @if($u->app_version)
                                     <span class="block text-[11px] text-indigo-500 dark:text-indigo-400 font-medium">
-                                        v{{ $u->app_version }} • Android {{ $u->android_version }}
+                                        App v{{ $u->app_version }} • Android {{ $u->android_version }}
                                     </span>
                                 @endif
                             @else
@@ -256,9 +248,12 @@
                         </div>
                     </div>
 
-                    <!-- Region 3: Footer (All Quick Action Buttons) -->
-                    <footer class="pt-3 border-t border-gray-200 dark:border-gray-800">
+                    <!-- Row 2: Full-Width Action Bar on Next Line -->
+                    <footer class="mt-4 pt-3.5 border-t border-gray-200 dark:border-gray-800 flex flex-wrap items-center justify-between gap-2">
                         <div class="action-btn-group">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mr-1">
+                                Actions:
+                            </span>
                             @if($waUrl)
                                 <a href="{{ $waUrl }}"
                                    target="_blank"
