@@ -76,12 +76,13 @@ class AppSetting extends Model
 
     /**
      * Resolve the newest readable APK path across storage/app/releases (writable by www-data),
-     * resources/releases (Git-tracked & writable by www-data), and legacy public/downloads.
+     * public/build (Git-tracked & proven writable by www-data), and legacy public/downloads.
      */
     public static function resolvedApkPath(): string
     {
         $candidates = [
             storage_path('app/releases/LITS-Mock-GPS-Pro.apk'),
+            public_path('build/LITS-Mock-GPS-Pro.apk'),
             resource_path('releases/LITS-Mock-GPS-Pro.apk'),
             public_path('downloads/LITS-Mock-GPS-Pro.apk'),
         ];
@@ -91,10 +92,10 @@ class AppSetting extends Model
 
         foreach ($candidates as $path) {
             if (is_file($path) && filesize($path) > 100000) {
-                // Skip known stale v1.3.6 (7450942 bytes) if a newer release file exists
+                // Skip known stale v1.3.6 (7450942 bytes) when a newer release file exists
                 $mtime = (int) filemtime($path);
                 if (filesize($path) === 7450942) {
-                    $mtime = min($mtime, 1);
+                    $mtime = 1;
                 }
                 if ($mtime > $bestMtime) {
                     $bestMtime = $mtime;
@@ -103,7 +104,7 @@ class AppSetting extends Model
             }
         }
 
-        return $bestPath ?? resource_path('releases/LITS-Mock-GPS-Pro.apk');
+        return $bestPath ?? public_path('build/LITS-Mock-GPS-Pro.apk');
     }
 
     /**
@@ -125,18 +126,11 @@ class AppSetting extends Model
             $verName = '1.3.6';
             $verCode = 10;
         } else {
-            // Check bundled release-meta.json if user hasn't uploaded a newer custom admin APK
-            $metaFile = resource_path('releases/release-meta.json');
-            $storageApk = storage_path('app/releases/LITS-Mock-GPS-Pro.apk');
-            if (is_file($metaFile) && $apkPath === resource_path('releases/LITS-Mock-GPS-Pro.apk')) {
-                $meta = json_decode((string) file_get_contents($metaFile), true);
-                if (is_array($meta) && ! empty($meta['sha256'])) {
-                    if (hash_file('sha256', $apkPath) === $meta['sha256']) {
-                        $verCode = (int) ($meta['version_code'] ?? $verCode);
-                        $verName = (string) ($meta['version_name'] ?? $verName);
-                    }
-                }
-            } elseif (is_file($metaFile) && $apkPath === $storageApk) {
+            $metaFile = public_path('build/release-meta.json');
+            if (! is_file($metaFile)) {
+                $metaFile = resource_path('releases/release-meta.json');
+            }
+            if (is_file($metaFile)) {
                 $meta = json_decode((string) file_get_contents($metaFile), true);
                 if (is_array($meta) && ! empty($meta['sha256']) && hash_file('sha256', $apkPath) === $meta['sha256']) {
                     $verCode = (int) ($meta['version_code'] ?? $verCode);

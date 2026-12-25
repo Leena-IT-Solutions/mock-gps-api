@@ -329,17 +329,13 @@ Route::middleware(['auth', 'admin'])->group(function () {
             $request->file('apk_file')->move($storageReleaseDir, 'LITS-Mock-GPS-Pro.apk');
             $uploadedNewApk = true;
 
-            // Best-effort mirror to resources/releases & public/downloads when writable
-            foreach ([resource_path('releases'), public_path('downloads')] as $mirrorDir) {
-                try {
-                    if (! is_dir($mirrorDir)) {
-                        @mkdir($mirrorDir, 0755, true);
-                    }
-                    if (is_writable($mirrorDir) || is_writable($mirrorDir . '/LITS-Mock-GPS-Pro.apk')) {
-                        @copy($destStorage, $mirrorDir . '/LITS-Mock-GPS-Pro.apk');
-                    }
-                } catch (\Throwable) {}
-            }
+            // Best-effort mirror to public/build when writable
+            try {
+                $buildDir = public_path('build');
+                if (is_dir($buildDir) && is_writable($buildDir)) {
+                    @copy($destStorage, $buildDir . '/LITS-Mock-GPS-Pro.apk');
+                }
+            } catch (\Throwable) {}
         }
 
         unset($validated['apk_file']);
@@ -410,7 +406,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
             if (! is_dir($storageReleaseDir)) {
                 @mkdir($storageReleaseDir, 0755, true);
             }
-            $gitTrackedApk = resource_path('releases/LITS-Mock-GPS-Pro.apk');
+            $gitTrackedApk = public_path('build/LITS-Mock-GPS-Pro.apk');
             $storageApk = $storageReleaseDir . '/LITS-Mock-GPS-Pro.apk';
             if (is_file($gitTrackedApk) && filesize($gitTrackedApk) > 100000) {
                 @copy($gitTrackedApk, $storageApk);
