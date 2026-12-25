@@ -3,11 +3,12 @@
     $monthlyPrice = number_format((float) $settings->monthly_price, 0);
     $trialDays = (int) $settings->trial_days;
     $subDays = (int) $settings->subscription_days;
-    $appVersionName = $settings->app_version_name ?: '1.3.6';
-    $appVersionCode = (int) ($settings->app_version_code ?: 10);
-    $appReleaseNotes = $settings->app_release_notes ?: 'Added in-app YouTube Setup & Feature Video Guide, WhatsApp 6-digit OTP verification, 3-Tab Multi-Page UI, and 2Hz Google Play FusedLocationProvider for WhatsApp & Maps.';
-    $apkFilePath = public_path('downloads/LITS-Mock-GPS-Pro.apk');
-    $apkSizeMb = file_exists($apkFilePath) ? round(filesize($apkFilePath) / 1048576, 2) : 7.1;
+    $verInfo = $settings->effectiveVersionInfo();
+    $appVersionName = $verInfo['version_name'];
+    $appVersionCode = (int) $verInfo['version_code'];
+    $appReleaseNotes = $verInfo['release_notes'];
+    $apkFilePath = $verInfo['apk_path'];
+    $apkSizeMb = $verInfo['size_mb'];
     $apkUpdatedDate = file_exists($apkFilePath) ? date('d M Y', filemtime($apkFilePath)) : now()->format('d M Y');
     $apkIsoDate = file_exists($apkFilePath) ? date('Y-m-d', filemtime($apkFilePath)) : now()->format('Y-m-d');
     $metaPixelId = trim((string) ($settings->meta_pixel_id ?? ''));

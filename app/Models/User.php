@@ -165,6 +165,8 @@ class User extends Authenticatable
         $daysRemaining = (int) ceil($secondsRemaining / 86400);
         $hoursRemaining = (int) ceil($secondsRemaining / 3600);
 
+        $ver = $settings->effectiveVersionInfo();
+
         return [
             'is_active' => $isActive,
             'status' => $status, // trial, active, expired
@@ -178,10 +180,10 @@ class User extends Authenticatable
             'days_remaining' => $daysRemaining,
             'hours_remaining' => $hoursRemaining,
             'razorpay_key_id' => $settings->razorpay_key_id ?: config('services.razorpay.key_id', ''),
-            'latest_version_name' => $settings->app_version_name ?: '1.3.2',
-            'latest_version_code' => (int) ($settings->app_version_code ?: 6),
-            'release_notes' => $settings->app_release_notes ?: 'Latest performance and Fused GPS stability improvements.',
-            'download_url' => url('/download-app'),
+            'latest_version_name' => $ver['version_name'],
+            'latest_version_code' => $ver['version_code'],
+            'release_notes' => $ver['release_notes'],
+            'download_url' => $ver['download_url'],
         ];
     }
 }

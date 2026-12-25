@@ -74,9 +74,10 @@
                                 Manage the latest Android APK version available for download and update on the Welcome Page.
                             </p>
                         </div>
-                        @if(file_exists(public_path('downloads/LITS-Mock-GPS-Pro.apk')))
-                            <a href="{{ route('app.download') }}" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 px-3 py-1.5 text-xs font-bold text-emerald-400 hover:bg-emerald-500/25 transition">
-                                <span>⬇ Download Current APK ({{ round(filesize(public_path('downloads/LITS-Mock-GPS-Pro.apk')) / 1048576, 2) }} MB)</span>
+                        @php $resolvedApk = \App\Models\AppSetting::resolvedApkPath(); @endphp
+                        @if(file_exists($resolvedApk))
+                            <a href="{{ route('app.download', ['v' => $settings->app_version_code]) }}" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 px-3 py-1.5 text-xs font-bold text-emerald-400 hover:bg-emerald-500/25 transition">
+                                <span>⬇ Download Current APK ({{ round(filesize($resolvedApk) / 1048576, 2) }} MB)</span>
                             </a>
                         @endif
                     </div>

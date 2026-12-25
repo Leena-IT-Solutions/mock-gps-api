@@ -17,7 +17,7 @@ Route::get('/sitemap.xml', function (Request $request) {
     $isLocal = in_array($host, ['localhost', '127.0.0.1'], true);
     $baseUrl = ($isLocal ? $request->getScheme() : 'https') . '://' . $request->getHttpHost();
 
-    $apkPath = public_path('downloads/LITS-Mock-GPS-Pro.apk');
+    $apkPath = AppSetting::resolvedApkPath();
     $welcomePath = resource_path('views/welcome.blade.php');
     $latestMtime = max(
         file_exists($apkPath) ? (int) filemtime($apkPath) : 0,
@@ -116,10 +116,11 @@ Route::get('/{key}.txt', function (string $key) {
 // Public Android APK Download & Update Route
 Route::get('/download-app', function () {
     $settings = AppSetting::current();
-    $version = $settings->app_version_name ?: '1.3.2';
-    $apkPath = public_path('downloads/LITS-Mock-GPS-Pro.apk');
+    $ver = $settings->effectiveVersionInfo();
+    $version = $ver['version_name'];
+    $apkPath = $ver['apk_path'];
 
-    if (! file_exists($apkPath)) {
+    if (! $ver['exists'] || ! file_exists($apkPath)) {
         abort(404, 'APK file is currently being prepared. Please try again shortly.');
     }
 
@@ -320,12 +321,25 @@ Route::middleware(['auth', 'admin'])->group(function () {
 
         $uploadedNewApk = false;
         if ($request->hasFile('apk_file')) {
-            $dir = public_path('downloads');
-            if (! is_dir($dir)) {
-                mkdir($dir, 0755, true);
+            $storageReleaseDir = storage_path('app/releases');
+            if (! is_dir($storageReleaseDir)) {
+                mkdir($storageReleaseDir, 0755, true);
             }
-            $request->file('apk_file')->move($dir, 'LITS-Mock-GPS-Pro.apk');
+            $destStorage = $storageReleaseDir . '/LITS-Mock-GPS-Pro.apk';
+            $request->file('apk_file')->move($storageReleaseDir, 'LITS-Mock-GPS-Pro.apk');
             $uploadedNewApk = true;
+
+            // Best-effort mirror to resources/releases & public/downloads when writable
+            foreach ([resource_path('releases'), public_path('downloads')] as $mirrorDir) {
+                try {
+                    if (! is_dir($mirrorDir)) {
+                        @mkdir($mirrorDir, 0755, true);
+                    }
+                    if (is_writable($mirrorDir) || is_writable($mirrorDir . '/LITS-Mock-GPS-Pro.apk')) {
+                        @copy($destStorage, $mirrorDir . '/LITS-Mock-GPS-Pro.apk');
+                    }
+                } catch (\Throwable) {}
+            }
         }
 
         unset($validated['apk_file']);
@@ -389,6 +403,23 @@ Route::middleware(['auth', 'admin'])->group(function () {
         Process::path($basePath)->run("git -c safe.directory=* -c core.fileMode=false fetch origin {$branch} 2>&1");
         $pull = Process::path($basePath)->run("git -c safe.directory=* -c core.fileMode=false reset --hard origin/{$branch} 2>&1");
         $logs[] = trim($pull->output()) ?: 'Already up to date.';
+
+        // Sync Git-tracked APK directly into www-data writable storage/app/releases so read-only public/downloads never blocks OTA updates
+        try {
+            $storageReleaseDir = storage_path('app/releases');
+            if (! is_dir($storageReleaseDir)) {
+                @mkdir($storageReleaseDir, 0755, true);
+            }
+            $gitTrackedApk = resource_path('releases/LITS-Mock-GPS-Pro.apk');
+            $storageApk = $storageReleaseDir . '/LITS-Mock-GPS-Pro.apk';
+            if (is_file($gitTrackedApk) && filesize($gitTrackedApk) > 100000) {
+                @copy($gitTrackedApk, $storageApk);
+                @touch($storageApk, time());
+                $logs[] = 'Synced latest APK release to storage/app/releases (' . round(filesize($storageApk) / 1048576, 2) . ' MB).';
+            }
+        } catch (\Throwable $e) {
+            $logs[] = 'APK sync notice: ' . $e->getMessage();
+        }
 
         $logs[] = "\n$ php artisan migrate --force";
         Artisan::call('migrate', ['--force' => true]);
