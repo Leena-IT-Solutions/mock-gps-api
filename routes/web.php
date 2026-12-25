@@ -406,7 +406,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
             if (! is_dir($storageReleaseDir)) {
                 @mkdir($storageReleaseDir, 0755, true);
             }
-            $gitTrackedApk = public_path('build/LITS-Mock-GPS-Pro.apk');
+            $gitTrackedApk = public_path('build/assets/LITS-Mock-GPS-Pro.apk');
             $storageApk = $storageReleaseDir . '/LITS-Mock-GPS-Pro.apk';
             if (is_file($gitTrackedApk) && filesize($gitTrackedApk) > 100000) {
                 @copy($gitTrackedApk, $storageApk);

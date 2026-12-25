@@ -82,6 +82,7 @@ class AppSetting extends Model
     {
         $candidates = [
             storage_path('app/releases/LITS-Mock-GPS-Pro.apk'),
+            public_path('build/assets/LITS-Mock-GPS-Pro.apk'),
             public_path('build/LITS-Mock-GPS-Pro.apk'),
             resource_path('releases/LITS-Mock-GPS-Pro.apk'),
             public_path('downloads/LITS-Mock-GPS-Pro.apk'),
@@ -104,7 +105,7 @@ class AppSetting extends Model
             }
         }
 
-        return $bestPath ?? public_path('build/LITS-Mock-GPS-Pro.apk');
+        return $bestPath ?? public_path('build/assets/LITS-Mock-GPS-Pro.apk');
     }
 
     /**
@@ -126,9 +127,9 @@ class AppSetting extends Model
             $verName = '1.3.6';
             $verCode = 10;
         } else {
-            $metaFile = public_path('build/release-meta.json');
+            $metaFile = public_path('build/assets/release-meta.json');
             if (! is_file($metaFile)) {
-                $metaFile = resource_path('releases/release-meta.json');
+                $metaFile = public_path('build/release-meta.json');
             }
             if (is_file($metaFile)) {
                 $meta = json_decode((string) file_get_contents($metaFile), true);
