@@ -13,7 +13,7 @@
                     {{ __('Subscribers & Bound Devices') }}
                 </h2>
                 <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
-                    Check user subscription expiry dates, bound Android phone IDs, and extend or set custom validity days per subscriber.
+                    Check user subscription expiry dates, bound Android phone IDs, message users directly on WhatsApp, and extend or set custom validity days.
                 </p>
             </div>
         </div>
@@ -49,33 +49,54 @@
             <table class="w-full text-left text-sm">
                 <thead>
                     <tr class="border-b border-gray-200 dark:border-gray-800 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-                        <th class="pb-3">Subscriber</th>
-                        <th class="pb-3">Role</th>
-                        <th class="pb-3">Status</th>
-                        <th class="pb-3">Valid Until</th>
+                        <th class="pb-3 pr-4">Subscriber</th>
+                        <th class="pb-3 pr-4">Role</th>
+                        <th class="pb-3 pr-4">Status</th>
+                        <th class="pb-3 pr-4">Valid Until</th>
                         <th class="pb-3">Bound Android Device</th>
-                        <th class="pb-3 text-end">Quick Actions</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
-                    @foreach($users as $u)
-                        @php
-                            $summary = $u->subscriptionSummary();
-                            $status = $summary['status'];
-                            $userRole = strtolower($u->role ?: 'user');
-                            $isFuture = $u->subscription_ends_at && $u->subscription_ends_at->isFuture();
-                            $currentExpiryMs = $isFuture ? ($u->subscription_ends_at->getTimestamp() * 1000) : 0;
-                            $currentExpiryLabel = $u->subscription_ends_at
-                                ? $u->subscription_ends_at->format('d M Y, h:i A')
-                                : 'Not set';
-                        @endphp
+
+                @foreach($users as $u)
+                    @php
+                        $summary = $u->subscriptionSummary();
+                        $status = $summary['status'];
+                        $userRole = strtolower($u->role ?: 'user');
+                        $isFuture = $u->subscription_ends_at && $u->subscription_ends_at->isFuture();
+                        $currentExpiryMs = $isFuture ? ($u->subscription_ends_at->getTimestamp() * 1000) : 0;
+                        $currentExpiryLabel = $u->subscription_ends_at
+                            ? $u->subscription_ends_at->format('d M Y, h:i A')
+                            : 'Not set';
+
+                        // Normalize mobile number for direct WhatsApp wa.me link (auto-prepends 91 for 10-digit Indian numbers)
+                        $digits = preg_replace('/\D+/', '', (string) $u->mobile);
+                        if (strlen($digits) === 11 && str_starts_with($digits, '0')) {
+                            $digits = substr($digits, 1);
+                        }
+                        if (strlen($digits) === 10) {
+                            $waPhone = '91' . $digits;
+                        } else {
+                            $waPhone = $digits;
+                        }
+
+                        if ($status === 'expired') {
+                            $waMsg = "Hi {$u->name}, this is Support from Mock GPS Pro. Let us know if you need any help with setup or activating your Pro plan!";
+                        } elseif ($status === 'trial') {
+                            $waMsg = "Hi {$u->name}, welcome to Mock GPS Pro! Let us know if you need any help setting up GPS location or Route Drive.";
+                        } else {
+                            $waMsg = "Hi {$u->name}, this is Support from Mock GPS Pro. How is the app working for you?";
+                        }
+                        $waUrl = $waPhone !== '' ? ('https://wa.me/' . $waPhone . '?text=' . rawurlencode($waMsg)) : null;
+                    @endphp
+                    <tbody class="border-b border-gray-200 dark:border-gray-800 last:border-b-0 hover:bg-gray-50/60 dark:hover:bg-gray-800/25 transition-colors">
+                        <!-- Row 1: Subscriber Info & Device Details -->
                         <tr>
-                            <td class="py-4 pr-4">
+                            <td class="pt-4 pb-2 pr-4">
                                 <div class="font-semibold text-gray-900 dark:text-white">{{ $u->name }}</div>
                                 <div class="text-xs text-gray-500">{{ $u->email }}</div>
-                                <div class="text-xs text-indigo-500 dark:text-indigo-400 font-medium">{{ $u->mobile }}</div>
+                                <div class="text-xs text-indigo-500 dark:text-indigo-400 font-medium">{{ $u->mobile ?: 'No mobile' }}</div>
                             </td>
-                            <td class="py-4 pr-4">
+                            <td class="pt-4 pb-2 pr-4">
                                 @if($userRole === 'admin')
                                     <span class="inline-flex items-center gap-1.5 rounded-xl bg-purple-500/15 border border-purple-500/30 px-2.5 py-1 text-xs font-bold text-purple-600 dark:text-purple-300">
                                         🛡️ ADMIN
@@ -86,7 +107,7 @@
                                     </span>
                                 @endif
                             </td>
-                            <td class="py-4 pr-4">
+                            <td class="pt-4 pb-2 pr-4">
                                 @if($status === 'active')
                                     <span class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
                                         👑 ACTIVE ({{ $summary['days_remaining'] }}d left)
@@ -101,13 +122,13 @@
                                     </span>
                                 @endif
                             </td>
-                            <td class="py-4 pr-4 text-xs text-gray-600 dark:text-gray-300">
+                            <td class="pt-4 pb-2 pr-4 text-xs text-gray-600 dark:text-gray-300">
                                 {{ $currentExpiryLabel }}
                                 <span class="block text-[11px] text-gray-400">
                                     {{ $u->subscription_ends_at ? $u->subscription_ends_at->diffForHumans() : '' }}
                                 </span>
                             </td>
-                            <td class="py-4 pr-4 text-xs">
+                            <td class="pt-4 pb-2 text-xs">
                                 @if($u->device_id)
                                     <span class="font-semibold text-gray-800 dark:text-gray-200">{{ $u->device_model ?: 'Android Phone' }}</span>
                                     <span class="block font-mono text-[11px] text-gray-400">ID: {{ $u->device_id }}</span>
@@ -118,14 +139,27 @@
                                     <span class="text-gray-400 italic">No device bound yet</span>
                                 @endif
                             </td>
-                            <td class="py-4 text-end">
-                                <div class="inline-flex flex-wrap items-center justify-end gap-2">
-                                    <form method="POST" action="{{ route('subscribers.toggle-role', $u) }}">
-                                        @csrf
-                                        <button type="submit" class="rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 px-3 py-1.5 text-xs font-semibold text-purple-600 dark:text-purple-300 transition">
-                                            {{ $userRole === 'admin' ? 'Make User' : 'Make Admin' }}
-                                        </button>
-                                    </form>
+                        </tr>
+
+                        <!-- Row 2: Dedicated Action Buttons Row -->
+                        <tr>
+                            <td colspan="5" class="pt-1.5 pb-4">
+                                <div class="flex flex-wrap items-center gap-2 rounded-2xl bg-gray-50/90 dark:bg-gray-950/60 border border-gray-200/70 dark:border-gray-800/80 px-3.5 py-2">
+                                    <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mr-1">
+                                        Actions:
+                                    </span>
+
+                                    @if($waUrl)
+                                        <a href="{{ $waUrl }}"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-white shadow-sm shadow-emerald-600/20 transition">
+                                            <svg class="h-3.5 w-3.5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.95L0 24l6.33-1.66a11.88 11.88 0 005.73 1.46h.01c6.55 0 11.89-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zM12.07 21.8h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.76.98 1-3.66-.24-.38a9.86 9.86 0 01-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 012.89 7c0 5.45-4.44 9.89-9.88 9.89zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/>
+                                            </svg>
+                                            <span>WhatsApp</span>
+                                        </a>
+                                    @endif
 
                                     <button type="button"
                                             data-open-extend
@@ -149,6 +183,13 @@
                                         </form>
                                     @endif
 
+                                    <form method="POST" action="{{ route('subscribers.toggle-role', $u) }}">
+                                        @csrf
+                                        <button type="submit" class="rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 px-3 py-1.5 text-xs font-semibold text-purple-600 dark:text-purple-300 transition">
+                                            {{ $userRole === 'admin' ? 'Make User' : 'Make Admin' }}
+                                        </button>
+                                    </form>
+
                                     @if($summary['is_active'])
                                         <form method="POST" action="{{ route('subscribers.expire', $u) }}">
                                             @csrf
@@ -160,8 +201,8 @@
                                 </div>
                             </td>
                         </tr>
-                    @endforeach
-                </tbody>
+                    </tbody>
+                @endforeach
             </table>
         </div>
     </div>
