@@ -32,6 +32,7 @@
                 'logo' => asset('favicon.svg'),
                 'sameAs' => [
                     'https://youtu.be/u_ALY_ffpVM',
+                    'https://youtube.com/shorts/zXLgjHipYtY',
                 ],
             ],
             [
@@ -92,6 +93,17 @@
                 'uploadDate' => '2026-11-28T00:00:00+05:30',
                 'embedUrl' => 'https://www.youtube.com/embed/u_ALY_ffpVM',
                 'contentUrl' => 'https://youtu.be/u_ALY_ffpVM',
+                'publisher' => ['@id' => $canonicalUrl . '#organization'],
+            ],
+            [
+                '@type' => 'VideoObject',
+                '@id' => $canonicalUrl . '#settings-video',
+                'name' => 'Mock GPS Pro Settings Setup on Android (No Root) | Enable Mock Location 24/7',
+                'description' => '60-second step-by-step Android Settings tutorial showing how to enable Developer Options, select Mock GPS Pro as Mock Location App, and configure 24/7 Battery Lock without root.',
+                'thumbnailUrl' => [asset('images/settings-short-thumb.jpg')],
+                'uploadDate' => '2026-12-25T17:45:00+05:30',
+                'embedUrl' => 'https://www.youtube.com/embed/zXLgjHipYtY',
+                'contentUrl' => 'https://youtube.com/shorts/zXLgjHipYtY',
                 'publisher' => ['@id' => $canonicalUrl . '#organization'],
             ],
             [
@@ -831,38 +843,89 @@
                     </li>
                 </ol>
 
-                <!-- 16:9 Responsive YouTube Embed Card -->
-                <div class="max-w-5xl mx-auto relative rounded-3xl bg-slate-900/90 border border-slate-800 p-2.5 sm:p-4 shadow-2xl shadow-sky-950/60">
-                    <div class="relative w-full overflow-hidden rounded-2xl bg-slate-950" style="aspect-ratio: 16 / 9;">
-                        <iframe
-                            class="w-full h-full border-0"
-                            src="https://www.youtube.com/embed/u_ALY_ffpVM?rel=0"
-                            title="Mock GPS Pro — Official App Setup & Demo Tutorial"
-                            width="1280"
-                            height="720"
-                            loading="lazy"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            referrerpolicy="strict-origin-when-cross-origin"
-                            allowfullscreen>
-                        </iframe>
+                <!-- Side-by-Side Video Showcase: 16:9 Full Feature Demo + 9:16 60s Settings Setup Short -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                    <!-- Video 1: 16:9 Full App & Route Simulator Demo (8 cols) -->
+                    <div class="lg:col-span-8 rounded-3xl bg-slate-900/90 border border-slate-800 p-3 sm:p-5 shadow-2xl shadow-sky-950/60 flex flex-col justify-between">
+                        <div class="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300 text-xs font-bold">
+                                    🎬 Full Feature Demo
+                                </span>
+                                <h3 class="text-sm sm:text-base font-bold text-white">Fixed Pin, Live Road Driving &amp; 44 Cities</h3>
+                            </div>
+                            <a href="https://youtu.be/u_ALY_ffpVM"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="inline-flex items-center gap-1 text-xs text-sky-400 hover:text-sky-300 font-semibold transition-colors">
+                                <span>Watch on YouTube</span>
+                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                </svg>
+                            </a>
+                        </div>
+
+                        <div class="relative w-full overflow-hidden rounded-2xl bg-slate-950 border border-slate-800/80" style="aspect-ratio: 16 / 9;">
+                            <iframe
+                                class="w-full h-full border-0"
+                                src="https://www.youtube.com/embed/u_ALY_ffpVM?rel=0"
+                                title="Mock GPS Pro — Official App Setup &amp; Demo Tutorial"
+                                width="1280"
+                                height="720"
+                                loading="lazy"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+
+                        <div class="mt-3.5 px-1 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold">
+                                    ✓ No Root Required
+                                </span>
+                                <span>Tested on Samsung, Xiaomi, Vivo, Oppo, OnePlus, Motorola &amp; Pixel (Android 8–16)</span>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="mt-3.5 px-2 py-1 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
-                        <div class="flex items-center gap-2">
-                            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold">
-                                ✓ No Root Required
-                            </span>
-                            <span>• Tested on Samsung, Xiaomi, Vivo, Oppo, OnePlus, Motorola &amp; Pixel (Android 8–15+)</span>
+                    <!-- Video 2: 9:16 Vertical YouTube Short — Settings Setup Guide (4 cols) -->
+                    <div class="lg:col-span-4 rounded-3xl bg-slate-900/90 border border-emerald-500/30 p-3 sm:p-5 shadow-2xl shadow-emerald-950/40 flex flex-col justify-between">
+                        <div class="mb-3 flex items-center justify-between gap-2 px-1">
+                            <div>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">
+                                    ⚙️ 60s Settings Guide
+                                </span>
+                                <h3 class="mt-1.5 text-sm sm:text-base font-bold text-white">Developer Options &amp; 24/7 Lock</h3>
+                            </div>
+                            <a href="https://youtube.com/shorts/zXLgjHipYtY"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="inline-flex items-center gap-1 text-xs text-emerald-400 hover:text-emerald-300 font-semibold transition-colors shrink-0">
+                                <span>Shorts</span>
+                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                </svg>
+                            </a>
                         </div>
-                        <a href="https://youtu.be/u_ALY_ffpVM"
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           class="inline-flex items-center gap-1.5 text-sky-400 hover:text-sky-300 font-semibold transition-colors shrink-0">
-                            <span>Open on YouTube</span>
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-                            </svg>
-                        </a>
+
+                        <div class="mx-auto w-full max-w-[240px] overflow-hidden rounded-2xl bg-slate-950 border-2 border-slate-800 shadow-lg" style="aspect-ratio: 9 / 16;">
+                            <iframe
+                                class="w-full h-full border-0"
+                                src="https://www.youtube.com/embed/zXLgjHipYtY?rel=0"
+                                title="Mock GPS Pro Settings Setup on Android (No Root) — 60s Guide"
+                                width="360"
+                                height="640"
+                                loading="lazy"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+
+                        <p class="mt-3.5 px-1 text-center text-xs text-slate-400">
+                            Quick step-by-step phone settings for <strong class="text-emerald-300">Mock Location App</strong> &amp; <strong class="text-emerald-300">24/7 Battery Lock</strong>.
+                        </p>
                     </div>
                 </div>
             </div>

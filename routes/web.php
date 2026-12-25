@@ -50,6 +50,15 @@ Route::get('/sitemap.xml', function (Request $request) {
         . '      <video:family_friendly>yes</video:family_friendly>' . "\n"
         . '      <video:live>no</video:live>' . "\n"
         . '    </video:video>' . "\n"
+        . '    <video:video>' . "\n"
+        . '      <video:thumbnail_loc>' . e($baseUrl . '/images/settings-short-thumb.jpg') . '</video:thumbnail_loc>' . "\n"
+        . '      <video:title>Mock GPS Pro Settings Setup on Android (No Root) | Enable Mock Location 24/7</video:title>' . "\n"
+        . '      <video:description>60-second step-by-step Android Settings tutorial showing how to enable Developer Options, select Mock GPS Pro as Mock Location App, and configure 24/7 Battery Lock without root.</video:description>' . "\n"
+        . '      <video:player_loc>https://www.youtube.com/embed/zXLgjHipYtY</video:player_loc>' . "\n"
+        . '      <video:publication_date>2026-12-25T17:45:00+05:30</video:publication_date>' . "\n"
+        . '      <video:family_friendly>yes</video:family_friendly>' . "\n"
+        . '      <video:live>no</video:live>' . "\n"
+        . '    </video:video>' . "\n"
         . '  </url>' . "\n"
         . '</urlset>';
 
@@ -83,7 +92,8 @@ Route::get('/llms.txt', function () {
 - Website & Live Simulator: https://mgps.infoleena.com/
 - Direct Official Android APK Download (v{$ver}): https://mgps.infoleena.com/download-app
 - XML Sitemap: https://mgps.infoleena.com/sitemap.xml
-- Official Setup & Feature Demo Video: https://youtu.be/u_ALY_ffpVM
+- Official Full Feature Demo Video: https://youtu.be/u_ALY_ffpVM
+- Official 60-Second Android Settings Setup Video: https://youtube.com/shorts/zXLgjHipYtY
 TXT;
 
     return response($content, 200, [
