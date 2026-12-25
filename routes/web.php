@@ -131,32 +131,51 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::view('seo-settings', 'seo-settings')->name('seo.settings');
     Route::view('profile', 'profile')->name('profile');
 
-    // Admin Actions on Subscribers
-    Route::post('/subscribers/{user}/extend', function (User $user) {
+    // Admin Actions on Subscribers (Custom Days Extension or Exact Days From Today)
+    Route::post('/subscribers/{user}/extend', function (Request $request, User $user) {
         $settings = AppSetting::current();
-        $days = max(1, (int) $settings->subscription_days);
-        $base = ($user->subscription_ends_at && $user->subscription_ends_at->isFuture())
-            ? $user->subscription_ends_at
-            : now();
-        $newEnd = $base->copy()->addDays($days);
+        $defaultDays = max(1, (int) $settings->subscription_days);
+
+        $validated = $request->validate([
+            'days' => ['nullable', 'integer', 'min:1', 'max:3650'],
+            'mode' => ['nullable', 'string', 'in:add,set_from_now'],
+            'status_type' => ['nullable', 'string', 'in:active,trial'],
+        ]);
+
+        $days = isset($validated['days']) ? (int) $validated['days'] : $defaultDays;
+        $mode = $validated['mode'] ?? 'add';
+        $statusType = $validated['status_type'] ?? 'active';
+
+        if ($mode === 'set_from_now') {
+            $newEnd = now()->addDays($days);
+            $actionVerb = "Set {$user->name}'s validity to {$days} " . ($days === 1 ? 'day' : 'days') . ' from today';
+            $planLabel = "{$settings->plan_name} (Admin Set {$days}d)";
+        } else {
+            $base = ($user->subscription_ends_at && $user->subscription_ends_at->isFuture())
+                ? $user->subscription_ends_at
+                : now();
+            $newEnd = $base->copy()->addDays($days);
+            $actionVerb = "Extended {$user->name}'s subscription by +{$days} " . ($days === 1 ? 'day' : 'days');
+            $planLabel = "{$settings->plan_name} (+{$days}d Admin Extended)";
+        }
 
         $user->update([
-            'subscription_status' => 'active',
+            'subscription_status' => $statusType,
             'subscription_ends_at' => $newEnd,
         ]);
 
         Subscription::create([
             'user_id' => $user->id,
-            'plan_name' => $settings->plan_name . ' (Admin Extended)',
+            'plan_name' => $planLabel,
             'type' => 'admin_extension',
-            'amount' => $settings->monthly_price,
+            'amount' => 0,
             'currency' => $settings->currency,
             'status' => 'paid',
             'starts_at' => now(),
             'expires_at' => $newEnd,
         ]);
 
-        return back()->with('status', "Extended {$user->name}'s subscription by {$days} days (until " . $newEnd->format('d M Y') . ').');
+        return back()->with('status', "{$actionVerb} (" . strtoupper($statusType) . ' until ' . $newEnd->format('d M Y, h:i A') . ').');
     })->name('subscribers.extend');
 
     Route::post('/subscribers/{user}/expire', function (User $user) {
